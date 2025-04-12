@@ -1,5 +1,6 @@
 package com.app.routineturboa.ui.main
 
+// Composable
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -20,6 +21,7 @@ import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
 import androidx.compose.material3.rememberDrawerState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
@@ -30,23 +32,19 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.app.routineturboa.RoutineTurboApp
-import com.app.routineturboa.core.models.UiScreen
 import com.app.routineturboa.core.models.EventsHandler
 import com.app.routineturboa.core.models.TaskOperationState
-
-import com.app.routineturboa.viewmodel.TasksViewModel
-
-// Composable
+import com.app.routineturboa.core.models.UiScreen
+import com.app.routineturboa.ui.reusable.animation.NewTaskScreenAnimation
+import com.app.routineturboa.ui.reusable.animation.SuccessIndicator
+import com.app.routineturboa.ui.reusable.animation.TasksLazyColumnAnimation
 import com.app.routineturboa.ui.scaffold.AppBottomBar
 import com.app.routineturboa.ui.scaffold.AppDrawer
 import com.app.routineturboa.ui.scaffold.AppTopBar
-import com.app.routineturboa.ui.tasks.pickers.PickDateDialog
-import com.app.routineturboa.ui.reusable.animation.NewTaskScreenAnimation
-import com.app.routineturboa.ui.reusable.animation.TasksLazyColumnAnimation
-import com.app.routineturboa.ui.reusable.animation.SuccessIndicator
-import com.app.routineturboa.ui.tasks.form.NewTaskForm
 import com.app.routineturboa.ui.tasks.dialogs.TaskCompletionDialog
-import kotlinx.coroutines.launch
+import com.app.routineturboa.ui.tasks.form.NewTaskForm
+import com.app.routineturboa.ui.tasks.pickers.PickDateDialog
+import com.app.routineturboa.viewmodel.TasksViewModel
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
@@ -84,19 +82,27 @@ fun MainScreen(
     // Get the task below the clicked task from the UI state
     val taskBelowClicked = uiState.taskContext.taskBelowClickedTask
 
-    fun scrollToTask(taskId: Int) {
-        val index = tasksByDate.indexOfFirst { it.id == taskId }
-        if (index != -1) {
-            coroutineScope.launch {
-                lazyListState.animateScrollToItem(index)
-            }
-        } else {
-            // Handle the case where the task is not found
-            Log.e("ScrollToTask", "Task with ID $taskId not found.")
-        }
+    // Determine if scrolling should be enabled
+    val isScrollEnabled = remember(uiState.uiScreen) {
+        !(uiState.uiScreen is UiScreen.QuickEditOverlay || uiState.uiScreen is UiScreen.FullEditing)
+        // Scroll is enabled ONLY if the uiScreen is NOT QuickEditOverlay and NOT FullEditing
     }
 
     // endregion
+
+    // --- Collect Scroll Events ---
+    LaunchedEffect(key1 = lazyListState) { // Keyed to list state
+        tasksViewModel.scrollToTaskEvent.collect { taskId ->
+            val index = tasksByDate.indexOfFirst { it.id == taskId }
+            if (index != -1) {
+                // Found the task, scroll to it
+                Log.d("MainScreen", "Scrolling to task index: $index (ID: $taskId)")
+                lazyListState.animateScrollToItem(index)
+            } else {
+                Log.w("MainScreen", "Task ID $taskId not found in current list for scrolling.")
+            }
+        }
+    }
 
     ModalNavigationDrawer(
         // Rest of the UI color on drawer open
@@ -152,7 +158,8 @@ fun MainScreen(
                     modifier = Modifier.padding(paddingValues)
                         .background(MaterialTheme.colorScheme.background),  // Use paddingValues passed from MainScreen here
                     contentPadding = PaddingValues(4.dp, 0.dp, 6.dp, 0.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp) // space between tasks
+                    verticalArrangement = Arrangement.spacedBy(6.dp), // space between tasks
+                    userScrollEnabled = isScrollEnabled
                 ) {
                     // Show ParentTaskItem for each task in the list
                     if (tasksByDate.isNotEmpty()) {
@@ -201,8 +208,7 @@ fun MainScreen(
                     onDataOperationEvents = onDataOperationEvents,
                     taskOperationState = uiState.taskOperationState
                 )
-
-
+                
             }
 
             // Show DatePickerDialog

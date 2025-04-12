@@ -1,6 +1,5 @@
 package com.app.routineturboa.ui.main
 
-import android.graphics.Color.alpha
 import android.os.Build
 import android.util.Log
 import androidx.annotation.RequiresApi
@@ -8,27 +7,16 @@ import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
-import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.HorizontalDivider
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -39,36 +27,30 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.drawWithContent
 import androidx.compose.ui.geometry.Offset
-import androidx.compose.ui.graphics.BlendMode
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.unit.coerceAtLeast
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.app.routineturboa.data.room.entities.TaskEntity
-import com.app.routineturboa.core.models.UiScreen
+import com.app.routineturboa.core.dbutils.TaskTypes
+import com.app.routineturboa.core.dbutils.TaskTypes.utilsGetColor
 import com.app.routineturboa.core.models.DataOperationEvents
 import com.app.routineturboa.core.models.StateChangeEvents
+import com.app.routineturboa.core.models.UiScreen
 import com.app.routineturboa.core.models.UiState
+import com.app.routineturboa.core.utils.adjustIntensity
+import com.app.routineturboa.data.room.entities.TaskEntity
+import com.app.routineturboa.ui.reusable.animation.FullEditingAnimation
+import com.app.routineturboa.ui.reusable.animation.PrimaryTaskViewAnimation
 import com.app.routineturboa.ui.tasks.childItems.HourColumn
 import com.app.routineturboa.ui.tasks.childItems.InLineQuickEdit
 import com.app.routineturboa.ui.tasks.childItems.PrimaryTaskView
 import com.app.routineturboa.ui.tasks.dialogs.TaskDetailsDialog
-import com.app.routineturboa.core.dbutils.TaskTypes
-import com.app.routineturboa.core.dbutils.TaskTypes.utilsGetColor
-import com.app.routineturboa.core.utils.adjustIntensity
-
-import com.app.routineturboa.ui.reusable.animation.FullEditingAnimation
-import com.app.routineturboa.ui.reusable.animation.PrimaryTaskViewAnimation
 import com.app.routineturboa.ui.tasks.form.FullEditForm
 import com.app.routineturboa.ui.theme.LocalCustomColors
 import kotlinx.coroutines.launch
 import java.time.LocalTime
-import kotlin.math.pow
 
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
@@ -123,41 +105,45 @@ fun ParentContainerLayout(
     )
     // endregion
 
-    // region: colors, height, border, padding
+    // region: dynamic height
 
     // Configuration for linear scaling of cardHeight based on duration
-    val minHeight = 15.dp
+    val minHeight = 25.dp
+    val maxHeight = 250.dp  // Gradient and dotted line at this height
+
     val minPadding = 0.dp
     val maxPadding = 10.dp
-    val minFontSize = 8.sp
+
+    val minFontSize = 11.sp
     val maxFontSize = 15.sp
 
     // Constant for the height after which padding and font size don't increment
-    val maxHeightForPaddingAndFontSize = 55.dp
+    val maxHeightForPaddingAndFontSize = 65.dp
+
+    val heightWhenFullEditing = 350.dp
+    val heightWhenQuickEditing = 200.dp
+    val heightForQuickTasks = 50.dp
+    val heightForUnexpectedTaskTypes = 55.dp
 
     // Height increment per minute of task duration
-    val heightPerMinute = 2.dp
+    val heightPerMinute = 1.25.dp
 
-    val calculatedCardHeight  = if (isThisTaskFullEditing) {
-        550.dp
-    } else if (isThisTaskQuickEditing) {
-        120.dp
-    } else {
-        when (task.type) {
-            TaskTypes.MAIN, TaskTypes.HELPER, TaskTypes.BASICS -> {
-                task.duration?.let { durationMinutes ->
-                    // Linear scaling based on duration without maximum limit
-                    val extraHeight = durationMinutes * heightPerMinute.value
-                    val heightValue = minHeight.value + extraHeight
-                    heightValue.dp.coerceAtLeast(minHeight)
-                } ?: minHeight
+    val cardHeight = when {
+        isThisTaskFullEditing -> heightWhenFullEditing
+        isThisTaskQuickEditing -> heightWhenQuickEditing
+        else -> {
+            when (task.type) {
+                TaskTypes.MAIN, TaskTypes.HELPER, TaskTypes.BASICS -> {
+                    task.duration?.let { durationMinutes ->
+                        val calculatedHeight = minHeight + (durationMinutes * heightPerMinute.value).dp
+                        calculatedHeight.coerceAtMost(maxHeight) // Ensures it doesn't exceed maxHeight
+                    } ?: minHeight
+                }
+                TaskTypes.QUICK -> heightForQuickTasks
+                else -> heightForUnexpectedTaskTypes
             }
-            TaskTypes.QUICK -> 40.dp
-            else -> 55.dp
         }
     }
-
-    val cardHeight = minOf(calculatedCardHeight, 150.dp)
 
     // Dynamic calculation for topPadding based on cardHeight
     val topPadding = when {
@@ -180,21 +166,23 @@ fun ParentContainerLayout(
             fontSizeValue.sp
         }
     }
-        // endregion
+
+    val isMinHeight = cardHeight == minHeight
 
     val customColors = LocalCustomColors.current
     val cardBgColor = utilsGetColor(customColors, task.type)
 
     val cardBorder = when {
         isTaskWithinCurrentTimeRange.value -> null
-        isThisTaskQuickEditing -> BorderStroke(3.dp, MaterialTheme.colorScheme.tertiary)
-        isThisTaskClicked -> BorderStroke(1.dp, cardBgColor.adjustIntensity(0.8f))
+        isThisTaskQuickEditing -> BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary)
+        isThisTaskClicked -> BorderStroke(1.dp, cardBgColor.adjustIntensity(0.5f))
+        isMinHeight -> BorderStroke(20.dp, cardBgColor) // Distinct border for minHeight
         else -> null
     }
 
-    var menuOffsetOnLongPress by remember { mutableStateOf(Offset.Zero) }
+    //endregion
 
-    // endregion
+    var menuOffsetOnLongPress by remember { mutableStateOf(Offset.Zero) }
 
     // get task within current time range
     LaunchedEffect(Unit) {
@@ -302,7 +290,7 @@ fun ParentContainerLayout(
             }
 
             // Add the gradient overlay at the bottom of the Box
-            if (calculatedCardHeight > 300.dp) {
+            if (cardHeight == maxHeight) {
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
@@ -358,7 +346,6 @@ fun ParentContainerLayout(
 
 
             }
-
 
         }
     }

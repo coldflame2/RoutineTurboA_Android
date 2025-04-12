@@ -13,7 +13,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Start
 import androidx.compose.material.icons.sharp.Timer
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
@@ -24,14 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.RectangleShape
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.app.routineturboa.ui.theme.LocalCustomColors
 import com.app.routineturboa.core.utils.SineEasing
+import com.app.routineturboa.ui.theme.LocalCustomColors
 import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 
@@ -77,7 +75,7 @@ fun HourColumn(
             MaterialTheme.colorScheme.primary.copy(alpha = animatedAlpha)
         }
         isThisTaskClicked -> {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.4f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
         }
         else -> {
             MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)

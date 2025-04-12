@@ -26,9 +26,12 @@ import com.app.routineturboa.core.utils.getSampleTasksList
 import dagger.hilt.android.lifecycle.HiltViewModel
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.flow.MutableSharedFlow
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.SharedFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asSharedFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.flatMapLatest
 import kotlinx.coroutines.flow.onEach
@@ -83,6 +86,9 @@ class TasksViewModel @Inject constructor(
             initialValue = emptyList()
         )
 
+    // --- Add SharedFlow for Scroll Events ---
+    private val _scrollToTaskEvent = MutableSharedFlow<Int>() // Emits taskId
+    val scrollToTaskEvent: SharedFlow<Int> = _scrollToTaskEvent.asSharedFlow()
 
     // endregion
 
@@ -705,6 +711,8 @@ class TasksViewModel @Inject constructor(
         val clickedTaskPosition = _uiState.value.taskContext.clickedTask?.position
         val taskBelowPosition = clickedTaskPosition?.plus(1)
         val taskBelowClickedTask = taskBelowPosition?.let { getTaskAtPosition(it) }
+
+        _scrollToTaskEvent.emit(taskToEdit.id)
 
         updateUiState(
             uiScreen = UiScreen.QuickEditOverlay,

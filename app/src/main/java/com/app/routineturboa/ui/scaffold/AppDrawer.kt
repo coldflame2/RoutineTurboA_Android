@@ -271,6 +271,7 @@ fun ScheduleRemindersButton(
             .clickable {
                 coroutineScope.launch {
                     isLoading.value = true // Show loading spinner
+
                     val success = reminderManager.scheduleAllReminders(
                         selectedDate ?: LocalDate.now()
                     )

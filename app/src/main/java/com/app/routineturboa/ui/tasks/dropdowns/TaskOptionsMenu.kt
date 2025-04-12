@@ -3,8 +3,7 @@ package com.app.routineturboa.ui.tasks.dropdowns
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.size
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.ArrowDropDown
-import androidx.compose.material.icons.filled.ArrowDropUp
+import androidx.compose.material.icons.filled.MoreVert
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.Icon
@@ -49,8 +48,8 @@ fun TaskOptionsMenu (
             )
         ) {
             Icon(
-                imageVector = if (isThisTaskLongPressMenu) Icons.Default.ArrowDropUp
-                else Icons.Default.ArrowDropDown,
+                imageVector = if (isThisTaskLongPressMenu) Icons.Default.MoreVert
+                else Icons.Default.MoreVert,
                 contentDescription = "Options",
             )
         }
