@@ -20,6 +20,7 @@ fun DetailedTimingsView (
     startTime: LocalTime?,
     endTime: LocalTime?,
     duration: Long,
+    modifier: Modifier
 ) {
     Text(
         text = buildAnnotatedString {
@@ -45,7 +46,7 @@ fun DetailedTimingsView (
         },
         style = MaterialTheme.typography.labelSmall.copy(fontSize = 10.sp),
         color = MaterialTheme.colorScheme.onTertiaryContainer.copy(alpha = 0.3f),
-        modifier = Modifier.padding(start = 4.dp)
+        modifier = modifier
     )
 
 }

@@ -35,22 +35,22 @@ class AppRepository @Inject constructor(
 
     // region:----------------- TasksByDate StateFlow -----------------
 
-     // Get tasks filtered by the selected date
-     fun getTasksForDate(date: LocalDate): Flow<List<TaskEntity>> {
-         return allTasks
-             .onEach { taskList ->
-                 Log.d(tag, "All tasks emitted: ${taskList.size} tasks")
-             }
-             .map { taskList ->
-                 taskList.filter { task ->
-                     val isOnDate = isTaskOnThisDate(date, task)
-                     isOnDate
-                 }
-             }
-             .onEach { filteredTasks ->
-                 Log.d(tag, "Filtered tasks for date $date: ${filteredTasks.size} tasks")
-             }
-     }
+    // Get tasks filtered by the selected date
+    fun getTasksForDate(date: LocalDate): Flow<List<TaskEntity>> {
+        return allTasks
+            .onEach { taskList ->
+                Log.d(tag, "All tasks emitted: ${taskList.size} tasks")
+            }
+            .map { taskList ->
+                taskList.filter { task ->
+                    val isOnDate = isTaskOnThisDate(date, task)
+                    isOnDate
+                }
+            }
+            .onEach { filteredTasks ->
+                Log.d(tag, "Filtered tasks for date $date: ${filteredTasks.size} tasks")
+            }
+    }
 
     // Check if a task occurs on a given date based on recurrence or specific date
     private suspend fun isTaskOnThisDate(date: LocalDate, taskEntity: TaskEntity): Boolean {
@@ -389,18 +389,18 @@ class AppRepository @Inject constructor(
         appDao.updateTask(task)
     }
 
-     // Insert task in TaskEntity
+    // Insert task in TaskEntity
     suspend fun insertTask(taskEntity: TaskEntity): Long {
         Log.d(tag, "Calling Dao's safeInsertTask now...")
         return appDao.safeInsertTask(taskEntity)
     }
 
-     // Delete a task.
+    // Delete a task.
     suspend fun deleteTask(task: TaskEntity) {
         appDao.deleteTask(task)
     }
 
-     // Delete all tasks.
+    // Delete all tasks.
     suspend fun deleteAllTasks() {
         appDao.deleteAllTasks()
     }
@@ -410,14 +410,14 @@ class AppRepository @Inject constructor(
 
     // region:---------------------- Task Completion and Others ---------------------
 
-     // Mark a task as completed for today.
+    // Mark a task as completed for today.
     suspend fun markTaskAsCompleted(taskId: Int) {
         val today = LocalDate.now()
         val taskCompletion = TaskCompletionEntity(taskId = taskId, date = today, isCompleted = true)
         appDao.insertTaskCompletion(taskCompletion)
     }
 
-     // Get tasks with their completion status.
+    // Get tasks with their completion status.
     suspend fun getTasksWithCompletionStatus(): List<TaskCompletionHistory> {
         return appDao.getTasksWithCompletionStatus()
     }

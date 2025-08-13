@@ -10,14 +10,24 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -27,19 +37,23 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.app.routineturboa.core.dbutils.Converters.timeToUiString
 import com.app.routineturboa.core.dbutils.TaskTypes
 import com.app.routineturboa.core.dbutils.TaskTypes.utilsGetColor
 import com.app.routineturboa.core.models.DataOperationEvents
 import com.app.routineturboa.core.models.StateChangeEvents
 import com.app.routineturboa.core.models.UiScreen
 import com.app.routineturboa.core.models.UiState
-import com.app.routineturboa.core.utils.adjustIntensity
 import com.app.routineturboa.data.room.entities.TaskEntity
 import com.app.routineturboa.ui.reusable.animation.FullEditingAnimation
 import com.app.routineturboa.ui.reusable.animation.PrimaryTaskViewAnimation
@@ -49,6 +63,7 @@ import com.app.routineturboa.ui.tasks.childItems.PrimaryTaskView
 import com.app.routineturboa.ui.tasks.dialogs.TaskDetailsDialog
 import com.app.routineturboa.ui.tasks.form.FullEditForm
 import com.app.routineturboa.ui.theme.LocalCustomColors
+import com.app.routineturboa.ui.theme.TaskContainerLayout
 import kotlinx.coroutines.launch
 import java.time.LocalTime
 
@@ -105,82 +120,90 @@ fun ParentContainerLayout(
     )
     // endregion
 
-    // region: dynamic height
-
-    // Configuration for linear scaling of cardHeight based on duration
-    val minHeight = 25.dp
-    val maxHeight = 250.dp  // Gradient and dotted line at this height
-
-    val minPadding = 0.dp
-    val maxPadding = 10.dp
-
-    val minFontSize = 11.sp
-    val maxFontSize = 15.sp
-
-    // Constant for the height after which padding and font size don't increment
-    val maxHeightForPaddingAndFontSize = 65.dp
-
-    val heightWhenFullEditing = 350.dp
-    val heightWhenQuickEditing = 200.dp
-    val heightForQuickTasks = 50.dp
-    val heightForUnexpectedTaskTypes = 55.dp
-
-    // Height increment per minute of task duration
-    val heightPerMinute = 1.25.dp
+    val isThisTaskShort = task.duration?.let { it <= TaskContainerLayout.verySmallDurationThreshold } ?: false
 
     val cardHeight = when {
-        isThisTaskFullEditing -> heightWhenFullEditing
-        isThisTaskQuickEditing -> heightWhenQuickEditing
+        isThisTaskFullEditing -> TaskContainerLayout.heightWhenFullEditing
+        isThisTaskQuickEditing -> TaskContainerLayout.heightWhenQuickEditing
         else -> {
             when (task.type) {
                 TaskTypes.MAIN, TaskTypes.HELPER, TaskTypes.BASICS -> {
                     task.duration?.let { durationMinutes ->
-                        val calculatedHeight = minHeight + (durationMinutes * heightPerMinute.value).dp
-                        calculatedHeight.coerceAtMost(maxHeight) // Ensures it doesn't exceed maxHeight
-                    } ?: minHeight
+                        if (isThisTaskShort) {
+                            TaskContainerLayout.heightForShortTasks
+                        } else {
+                            (TaskContainerLayout.heightPerMinute.value * durationMinutes).dp.coerceAtMost(TaskContainerLayout.maxHeight)
+                        }
+                    } ?: TaskContainerLayout.heightForUnexpectedTaskTypes
                 }
-                TaskTypes.QUICK -> heightForQuickTasks
-                else -> heightForUnexpectedTaskTypes
+                TaskTypes.QUICK -> TaskContainerLayout.heightForQuickTasks
+                else -> TaskContainerLayout.heightForUnexpectedTaskTypes
             }
         }
     }
 
     // Dynamic calculation for topPadding based on cardHeight
     val topPadding = when {
-        cardHeight <= minHeight -> minPadding
-        cardHeight >= maxHeightForPaddingAndFontSize -> maxPadding
+        // Case 1: for short tasks, use minimum padding
+        isThisTaskShort -> TaskContainerLayout.minPadding
+
+        // Case 2: If card height exceeds the threshold for max padding, use max padding
+        cardHeight >= TaskContainerLayout.maxHeightForPaddingAndFontSize -> TaskContainerLayout.maxPadding
+
+        // Case 3: Linear interpolation between min and max padding based on height
         else -> {
-            val paddingValue = minPadding.value +
-                    ((cardHeight.value - minHeight.value) / (maxHeightForPaddingAndFontSize.value - minHeight.value) * (maxPadding.value - minPadding.value))
-            paddingValue.dp
+            val heightRange = TaskContainerLayout.maxHeightForPaddingAndFontSize.value - TaskContainerLayout.heightForShortTasks.value
+            val paddingRange = TaskContainerLayout.maxPadding.value - TaskContainerLayout.minPadding.value
+
+            // Calculate progress (0..1) within the height range
+            val progress = ((cardHeight.value - TaskContainerLayout.heightForShortTasks.value) / heightRange).coerceIn(0f, 1f)
+
+            // Apply progress to padding range and add to min padding
+            val calculatedPadding = TaskContainerLayout.minPadding.value + (progress * paddingRange)
+
+            calculatedPadding.dp
         }
     }
 
     // Dynamic calculation for taskNameFontSize based on cardHeight
     val taskNameFontSize = when {
-        cardHeight <= minHeight -> minFontSize
-        cardHeight >= maxHeightForPaddingAndFontSize -> maxFontSize
+        // Case 1: Short tasks get minimum font size
+        isThisTaskShort -> TaskContainerLayout.minFontSize
+
+        // Case 2: Tall tasks get maximum font size
+        cardHeight >= TaskContainerLayout.maxHeightForPaddingAndFontSize -> TaskContainerLayout.maxFontSize
+
+        // Case 3: Linear interpolation between min and max font sizes
         else -> {
-            val fontSizeValue = minFontSize.value +
-                    ((cardHeight.value - minHeight.value) / (maxHeightForPaddingAndFontSize.value - minHeight.value) * (maxFontSize.value - minFontSize.value))
-            fontSizeValue.sp
+            val heightRange = TaskContainerLayout.maxHeightForPaddingAndFontSize.value - TaskContainerLayout.heightForShortTasks.value
+            val fontSizeRange = TaskContainerLayout.maxFontSize.value - TaskContainerLayout.minFontSize.value
+
+            // Calculate progress (0..1) within the height range
+            val progress = (cardHeight.value - TaskContainerLayout.heightForShortTasks.value) / heightRange
+
+            // Apply progress to font size range and add to min size
+            val calculatedSize = TaskContainerLayout.minFontSize.value + (progress * fontSizeRange)
+
+            calculatedSize.sp
         }
     }
 
-    val isMinHeight = cardHeight == minHeight
-
     val customColors = LocalCustomColors.current
-    val cardBgColor = utilsGetColor(customColors, task.type)
+
+    val cardBgColor = when {
+        else -> utilsGetColor(customColors, task.type)
+    }
 
     val cardBorder = when {
         isTaskWithinCurrentTimeRange.value -> null
-        isThisTaskQuickEditing -> BorderStroke(1.dp, MaterialTheme.colorScheme.tertiary)
-        isThisTaskClicked -> BorderStroke(1.dp, cardBgColor.adjustIntensity(0.5f))
-        isMinHeight -> BorderStroke(20.dp, cardBgColor) // Distinct border for minHeight
+        isThisTaskQuickEditing -> BorderStroke(2.dp, MaterialTheme.colorScheme.primary.copy(alpha=1f))
         else -> null
     }
 
-    //endregion
+    val startTime = timeToUiString(task.startTime)
+    val fontStyle = MaterialTheme.typography.titleMedium.copy(
+        fontSize = taskNameFontSize, fontWeight = FontWeight.Normal, color = customColors.taskNameFontColor
+    )
 
     var menuOffsetOnLongPress by remember { mutableStateOf(Offset.Zero) }
 
@@ -195,158 +218,192 @@ fun ParentContainerLayout(
                 }
                 isWithinRange
             }
-        } ?: false // Default to false if either startTime or endTime is null
+        } == true
     }
 
-    Card(
-        colors = CardDefaults.cardColors(containerColor = cardBgColor),
-        shape = RoundedCornerShape(10.dp),
-        border = cardBorder,
+    Box(
         modifier = Modifier
-            .height(cardHeight) // Limit the card height to 200.dp
-            .pointerInput(Unit) {
-                detectTapGestures(
-                    onLongPress = { offset ->
-                        onStateChangeEvents.onTaskLongPress(task)
-                        menuOffsetOnLongPress = offset
-                    },
-                    onTap = { onStateChangeEvents.onTaskClick(task) }
-                )
-            },
+            .padding(horizontal = 0.dp)
+            .wrapContentHeight()
+            .height(cardHeight)
+            .alpha(if (isAnotherTaskEditing) 0.3f else 1f)
     ) {
-        // Use a Box to overlay the gradient within the Card's constrained height
+
+        // region: time box
+        val timeBoxColor = if (isThisTaskClicked) customColors.successIndicatorColor
+                            else MaterialTheme.colorScheme.primary.copy(alpha = 0.6f)
         Box(
-            modifier = Modifier.fillMaxSize()
-        ) {
-            // Your main content
-            Row {
-                // region: HourColumn
-                HourColumn(
-                    startTime = task.startTime,
-                    duration = task.duration,
-                    isThisTaskClicked = isThisTaskClicked,
-                    isCurrentTask = isTaskWithinCurrentTimeRange.value,
-                    height = cardHeight,
-                    topPadding = topPadding
+            modifier = Modifier
+                .absoluteOffset(y = (-15).dp, x = (-1).dp)
+                .align(Alignment.TopStart)
+                .zIndex(1f)
+                .background(
+                    color = timeBoxColor,
+                    shape = RoundedCornerShape(12.dp)
                 )
-                // endregion
+        ) {
+            Text(
+                text = startTime ?: "-",
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
+                style = fontStyle.copy(fontSize = 12.sp),
+                modifier = Modifier
+                    .padding(horizontal = 10.dp, vertical = 5.dp)
+                    .align(Alignment.Center)
+            )
+        }
+        //endregion
 
-                // PrimaryTaskView
-                PrimaryTaskViewAnimation(
-                    visible = !(isThisTaskQuickEditing || isThisTaskShowDetails || isThisTaskFullEditing)
-                ) {
-                    PrimaryTaskView(
-                        task = task,
-                        isThisTaskClicked = isThisTaskClicked,
-                        isThisTaskLongPressMenu = isThisTaskLongPressMenu,
-                        isThisLatestTask = isThisLatestTask,
-                        stateChangeEvents = onStateChangeEvents,
-                        dataOperationEvents = onDataOperationEvents,
-                        cardHeight = cardHeight,
-                        topPadding = topPadding,
-                        taskNameFontSize = taskNameFontSize,
-                        bgColor = MaterialTheme.colorScheme.background
-                    )
-                }
-
-                // Full Editing
-                FullEditingAnimation(visible = isThisTaskFullEditing) {
-                    FullEditForm(
-                        taskInEdit = task,
-                        onStateChangeEvents = onStateChangeEvents,
-                        onDataOperationEvents = onDataOperationEvents,
-                        taskOperationState = uiState.taskOperationState,
-                    )
-                }
-
-                // Quick Editing
-                AnimatedVisibility(visible = isThisTaskQuickEditing) {
-                    InLineQuickEdit(
-                        task = task,
-                        onCancelClick = { onStateChangeEvents.onDismissOrReset(task) },
-                        isFullEditing = isThisTaskFullEditing,
-                        onShowFullEditClick = { id ->
-                            coroutineScope.launch {
-                                onStateChangeEvents.onShowFullEditClick()
-                            }
+        Card(
+            colors = CardDefaults.cardColors(containerColor = cardBgColor),
+            shape = RoundedCornerShape(10.dp),
+            border = cardBorder,
+            modifier = Modifier
+                .height(cardHeight)
+                .pointerInput(Unit) {
+                    detectTapGestures(
+                        onLongPress = { offset ->
+                            onStateChangeEvents.onTaskLongPress(task)
+                            menuOffsetOnLongPress = offset
                         },
-                        onUpdateTaskConfirmClick = { editedFormData ->
-                            coroutineScope.launch {
-                                onDataOperationEvents.onUpdateTaskConfirmClick(
-                                    editedFormData
-                                )
+                        onTap = { onStateChangeEvents.onTaskClick(task) }
+                    )
+                },
+        ) {
+            Box(
+                modifier = Modifier.fillMaxSize()
+            ) {
+                // Your main content
+                Row {
+                    // region: HourColumn (Not using anymore)
+//                    HourColumn(
+//                        startTime = task.startTime,
+//                        duration = task.duration,
+//                        isThisTaskClicked = isThisTaskClicked,
+//                        isCurrentTask = isTaskWithinCurrentTimeRange.value,
+//                        height = cardHeight,
+//                        topPadding = topPadding
+//                    )
+                    // endregion
+
+                    // PrimaryTaskView
+                    PrimaryTaskViewAnimation(
+                        visible = !(isThisTaskQuickEditing || isThisTaskShowDetails || isThisTaskFullEditing)
+                    ) {
+                        PrimaryTaskView(
+                            task = task,
+                            isThisTaskClicked = isThisTaskClicked,
+                            isThisTaskLongPressMenu = isThisTaskLongPressMenu,
+                            isThisLatestTask = isThisLatestTask,
+                            isThisTaskShort = isThisTaskShort,
+                            stateChangeEvents = onStateChangeEvents,
+                            dataOperationEvents = onDataOperationEvents,
+                            cardHeight = cardHeight,
+                            topPadding = topPadding,
+                            taskNameFontSize = taskNameFontSize,
+                            bgColor = MaterialTheme.colorScheme.background
+                        )
+                    }
+
+                    // Full Editing
+                    FullEditingAnimation(visible = isThisTaskFullEditing) {
+                        FullEditForm(
+                            taskInEdit = task,
+                            onStateChangeEvents = onStateChangeEvents,
+                            onDataOperationEvents = onDataOperationEvents,
+                            taskOperationState = uiState.taskOperationState,
+                        )
+                    }
+
+                    // Quick Editing
+                    AnimatedVisibility(visible = isThisTaskQuickEditing) {
+                        InLineQuickEdit(
+                            task = task,
+                            onCancelClick = { onStateChangeEvents.onDismissOrReset(task) },
+                            isFullEditing = isThisTaskFullEditing,
+                            onShowFullEditClick = { id ->
+                                coroutineScope.launch {
+                                    onStateChangeEvents.onShowFullEditClick()
+                                }
+                            },
+                            onUpdateTaskConfirmClick = { editedFormData ->
+                                coroutineScope.launch {
+                                    onDataOperationEvents.onUpdateTaskConfirmClick(
+                                        editedFormData
+                                    )
+                                }
                             }
-                        }
-                    )
+                        )
+                    }
+
+                    // Show Task Details
+                    AnimatedVisibility(visible = isThisTaskShowDetails) {
+                        TaskDetailsDialog(
+                            task = task,
+                            onDismiss = { onStateChangeEvents.onDismissOrReset(task) }
+                        )
+                    }
                 }
 
-                // Show Task Details
-                AnimatedVisibility(visible = isThisTaskShowDetails) {
-                    TaskDetailsDialog(
-                        task = task,
-                        onDismiss = { onStateChangeEvents.onDismissOrReset(task) }
-                    )
-                }
-            }
-
-            // Add the gradient overlay at the bottom of the Box
-            if (cardHeight == maxHeight) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(100.dp)
-                        .align(Alignment.BottomCenter) // Align it to the bottomCenter
-                        .background(
-                            brush = Brush.verticalGradient(
-                                colors = listOf(
-                                    Color.Transparent,      // Start with transparent to show content
-                                    Color.Transparent,
-                                    MaterialTheme.colorScheme.background, // Full background color (behind it) to complete the fade
+                // Add the gradient overlay at the bottom of the Box
+                if (cardHeight == TaskContainerLayout.maxHeight) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(100.dp)
+                            .align(Alignment.BottomCenter) // Align it to the bottomCenter
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Transparent,      // Start with transparent to show content
+                                        Color.Transparent,
+                                        MaterialTheme.colorScheme.background, // Full background color (behind it) to complete the fade
+                                    )
                                 )
                             )
-                        )
-                )
+                    )
 
-                // Dotted line effect at the bottom of the card
-                Canvas(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(3.dp) // Increase the height to accommodate both lines
-                        .align(Alignment.BottomCenter)
-                ) {
-                    val dotRadius = 3f // Radius for each dot
-                    val dotSpacing = 5f  // Spacing between dots
-                    val lineSpacing = 3.dp.toPx() // Vertical distance between the two dotted lines
+                    // Dotted line effect at the bottom of the card
+                    Canvas(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(3.dp) // Increase the height to accommodate both lines
+                            .align(Alignment.BottomCenter)
+                    ) {
+                        val dotRadius = 3f // Radius for each dot
+                        val dotSpacing = 5f  // Spacing between dots
+                        val lineSpacing = 3.dp.toPx() // Vertical distance between the two dotted lines
 
-                    var xPosition = 0f // Starting x-position of the dots
+                        var xPosition = 0f // Starting x-position of the dots
 
-                    // Draw the first dotted line
-                    while (xPosition < size.width) {
-                        drawCircle(
-                            color = cardBgColor,
-                            radius = dotRadius,
-                            center = Offset(xPosition, size.height / 2 - lineSpacing / 2)
-                        )
-                        xPosition += dotRadius * 2 + dotSpacing
+                        // Draw the first dotted line
+                        while (xPosition < size.width) {
+                            drawCircle(
+                                color = cardBgColor,
+                                radius = dotRadius,
+                                center = Offset(xPosition, size.height / 2 - lineSpacing / 2)
+                            )
+                            xPosition += dotRadius * 2 + dotSpacing
+                        }
+
+                        // Reset xPosition for the second line
+                        xPosition = 0f
+
+                        // Draw the second dotted line
+                        while (xPosition < size.width) {
+                            drawCircle(
+                                color = cardBgColor.copy(alpha = 0.5f), // Adjust alpha to 0.5 for transparency
+                                radius = dotRadius,
+                                center = Offset(xPosition, size.height / 2 + lineSpacing / 2)
+                            )
+                            xPosition += dotRadius * 2 + dotSpacing
+                        }
                     }
 
-                    // Reset xPosition for the second line
-                    xPosition = 0f
 
-                    // Draw the second dotted line
-                    while (xPosition < size.width) {
-                        drawCircle(
-                            color = cardBgColor.copy(alpha = 0.5f), // Adjust alpha to 0.5 for transparency
-                            radius = dotRadius,
-                            center = Offset(xPosition, size.height / 2 + lineSpacing / 2)
-                        )
-                        xPosition += dotRadius * 2 + dotSpacing
-                    }
                 }
-
-
             }
-
         }
+
     }
 }

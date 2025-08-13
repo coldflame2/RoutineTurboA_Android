@@ -45,7 +45,7 @@ val LightSurfaceDim = Color(0xFFD6D6D6)
 // </editor-fold>
 
 // <editor-fold desc="Dark Theme Colors">
- val DarkPrimary = Color(0xFF264653)
+val DarkPrimary = Color(0xFF264653)
 val DarkOnPrimary = Color(0xFFFFFFFF)
 val DarkPrimaryContainer = Color(0xFF2A9D8F)
 val DarkOnPrimaryContainer = Color(0xFFFFFFFF)

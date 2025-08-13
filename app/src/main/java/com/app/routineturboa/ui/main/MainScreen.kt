@@ -44,6 +44,8 @@ import com.app.routineturboa.ui.scaffold.AppTopBar
 import com.app.routineturboa.ui.tasks.dialogs.TaskCompletionDialog
 import com.app.routineturboa.ui.tasks.form.NewTaskForm
 import com.app.routineturboa.ui.tasks.pickers.PickDateDialog
+import com.app.routineturboa.ui.theme.MainLazyColumnPadding
+import com.app.routineturboa.ui.theme.Spacing
 import com.app.routineturboa.viewmodel.TasksViewModel
 
 @RequiresApi(Build.VERSION_CODES.S)
@@ -155,10 +157,16 @@ fun MainScreen(
             ) {
                 LazyColumn(
                     state = lazyListState,
-                    modifier = Modifier.padding(paddingValues)
-                        .background(MaterialTheme.colorScheme.background),  // Use paddingValues passed from MainScreen here
-                    contentPadding = PaddingValues(4.dp, 0.dp, 6.dp, 0.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp), // space between tasks
+                    modifier = Modifier
+                        .padding(paddingValues)
+                        .background(MaterialTheme.colorScheme.background.copy(alpha = 0.6f)),  // Use paddingValues passed from MainScreen here
+                    contentPadding = PaddingValues(
+                        MainLazyColumnPadding.left,
+                        MainLazyColumnPadding.top,
+                        MainLazyColumnPadding.right,
+                        MainLazyColumnPadding.bottom
+                    ),
+                    verticalArrangement = Arrangement.spacedBy(Spacing.spaceBetweenTasks), // space between tasks
                     userScrollEnabled = isScrollEnabled
                 ) {
                     // Show ParentTaskItem for each task in the list

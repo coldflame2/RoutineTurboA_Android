@@ -7,6 +7,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.offset
@@ -15,6 +16,12 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AccessTime
+import androidx.compose.material.icons.filled.Bolt
+import androidx.compose.material.icons.filled.FiberManualRecord
+import androidx.compose.material.icons.filled.Place
+import androidx.compose.material.icons.filled.PushPin
+import androidx.compose.material.icons.filled.RadioButtonUnchecked
+import androidx.compose.material.icons.filled.Schedule
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -26,7 +33,9 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clipToBounds
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
@@ -34,6 +43,8 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
+import com.app.routineturboa.R
 import com.app.routineturboa.core.dbutils.Converters.timeToUiString
 import com.app.routineturboa.core.models.DataOperationEvents
 import com.app.routineturboa.core.models.StateChangeEvents
@@ -47,6 +58,7 @@ fun PrimaryTaskView(
     isThisTaskClicked: Boolean = false,
     isThisTaskLongPressMenu: Boolean = false,
     isThisLatestTask: Boolean = false,
+    isThisTaskShort: Boolean = false,
 
     stateChangeEvents: StateChangeEvents,
     dataOperationEvents: DataOperationEvents,
@@ -104,16 +116,16 @@ fun PrimaryTaskView(
 
     // Primary Task View and Optional Task Timings if card height enough
     Column (
-        modifier = Modifier.padding(0.dp).fillMaxWidth()
+        modifier = Modifier.padding(horizontal = 0.dp).fillMaxWidth()
             .animateContentSize() // Smoothly animates any height changes
     ) {
         // upperRow (Row-TaskName+AlphabetIcon) + (Column-DropdownIcon+EndTime)
         Row(
-            modifier = Modifier.padding(0.dp)
+            modifier = Modifier.padding(start=20.dp)
         ) {
             // Name and Alphabet-TaskType Icon
             Row (
-                modifier = Modifier.padding().weight(1f)
+                modifier = Modifier.padding().weight(1f).offset(x=55.dp)
             ) {
                 // taskName
                 Text(
@@ -187,15 +199,19 @@ fun PrimaryTaskView(
                 Box(
                     modifier = Modifier.padding(bottom=5.dp)
                 ) {
-                    Text(
-                        text = endTimeText ?: "-",
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        style = taskNameFontStyle.copy(fontSize = 10.sp),
-                        modifier = Modifier
-                            .align(Alignment.Center)
-                    )
+                    if (false) { // temporary disabled
+                        Text(
+                            text = endTimeText ?: "-",
+                            maxLines = 1,
+                            overflow = TextOverflow.Ellipsis,
+                            style = taskNameFontStyle.copy(fontSize = 10.sp),
+                            modifier = Modifier
+                                .align(Alignment.Center)
+                        )
+                    }
+
                 }
+
             }
         }
 
@@ -207,13 +223,14 @@ fun PrimaryTaskView(
                 Icon(
                     imageVector = Icons.Default.AccessTime,
                     contentDescription = "optionalTimings",
-                    modifier = Modifier.size(15.dp)
+                    modifier = Modifier.padding(start=80.dp, top=20.dp).size(15.dp)
                 )
 
                 DetailedTimingsView(
                     startTime = task.startTime,
                     endTime = task.endTime,
                     duration = task.duration ?: 0,
+                    modifier = Modifier.padding(start=10.dp, top=20.dp)
                 )
             }
         }

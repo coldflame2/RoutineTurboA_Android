@@ -28,7 +28,6 @@ data class CustomColorsPalette(
     val successIndicatorColor: Color = Color.Unspecified,
     val taskNameFontColor: Color = Color.Unspecified,
 
-
     )
 
 //<editor-fold "Colors for LightColorScheme"
@@ -68,7 +67,6 @@ val DarkClickedTaskLineColor = Color(color = 0xFF424242)
 val DarkIconColor = Color(color = 0xFF000000)
 val DarkSuccessIndicatorColor = Color(color = 0xFF0B530E)
 val DarkTaskNameFontColor = Color(color = 0xFFFFFFFF)
-
 
 //</editor-fold>
 

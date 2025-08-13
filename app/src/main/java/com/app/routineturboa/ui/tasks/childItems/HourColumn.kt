@@ -43,17 +43,10 @@ fun HourColumn(
     topPadding: Dp
 ) {
     val formattedStartTime = startTime?.format(DateTimeFormatter.ofPattern("hh:mm a"))
-    val startTimeHourString = formattedStartTime?.substring(0, 2)
-    val startTimeMinuteString = formattedStartTime?.substring(3, 5)
-    val startTimeAinAm = formattedStartTime?.substring(6, 7)
-    val startTimeMinAm = formattedStartTime?.substring(7, 8)
 
     val customColors = LocalCustomColors.current
 
     // region: Card background color and alpha, and fontWeight
-
-    val startTimeTextStyle = MaterialTheme.typography.bodyLarge.copy(
-        fontSize = 11.sp, fontWeight = FontWeight.Thin)
 
     val infiniteTransition = rememberInfiniteTransition(label = "BorderAnimation")
     val animatedAlpha by infiniteTransition.animateFloat(
@@ -78,7 +71,7 @@ fun HourColumn(
             MaterialTheme.colorScheme.primary.copy(alpha = 0.9f)
         }
         else -> {
-            MaterialTheme.colorScheme.primary.copy(alpha = 0.2f)
+            MaterialTheme.colorScheme.primary.copy(alpha = 1f)
         }
     }
 
@@ -108,40 +101,9 @@ fun HourColumn(
                 modifier = Modifier.padding(start = 2.dp)
             ) {
                 // Hour Strings (eg. "06:00")
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy((-1).dp),
-                ) {
-                    Text(
-                        text = startTimeHourString ?: "--",
-                        style = startTimeTextStyle,
-                    )
-
-                    Text(
-                        text = ":",
-                        style = startTimeTextStyle,
-                    )
-
-                    Text(
-                        text = startTimeMinuteString ?: "--",
-                        style = startTimeTextStyle,
-                    )
-                }
-
-                // AM/PM Strings
-                Row(
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy((-1).dp),
-                ) {
-                    Text(
-                        text = startTimeAinAm ?: "--", // A or P
-                        style = startTimeTextStyle,
-                    )
-                    Text(
-                        text = startTimeMinAm ?: "--", // M
-                        style = startTimeTextStyle,
-                    )
-                }
+                StartTime(
+                    formattedStartTime
+                )
             }
 
             // Duration
@@ -170,5 +132,54 @@ fun HourColumn(
 
     }
 
+
+}
+
+@Composable
+fun StartTime (
+    formattedStartTime: String?,
+) {
+    val startTimeTextStyle = MaterialTheme.typography.bodyLarge.copy(
+        fontSize = 11.sp, fontWeight = FontWeight.Thin)
+
+    val startTimeHourString = formattedStartTime?.substring(0, 2)
+    val startTimeMinuteString = formattedStartTime?.substring(3, 5)
+    val startTimeAinAm = formattedStartTime?.substring(6, 7)
+    val startTimeMinAm = formattedStartTime?.substring(7, 8)
+
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy((-1).dp),
+    ) {
+        Text(
+            text = startTimeHourString ?: "--",
+            style = startTimeTextStyle,
+        )
+
+        Text(
+            text = ":",
+            style = startTimeTextStyle,
+        )
+
+        Text(
+            text = startTimeMinuteString ?: "--",
+            style = startTimeTextStyle,
+        )
+    }
+
+    // AM/PM Strings
+    Row(
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy((-1).dp),
+    ) {
+        Text(
+            text = startTimeAinAm ?: "--", // A or P
+            style = startTimeTextStyle,
+        )
+        Text(
+            text = startTimeMinAm ?: "--", // M
+            style = startTimeTextStyle,
+        )
+    }
 
 }

@@ -1,9 +1,13 @@
 package com.app.routineturboa.ui.theme
 
+import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.dynamicDarkColorScheme
+import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.platform.LocalContext
 
 
 @Composable
@@ -25,13 +29,13 @@ fun RoutineTurboATheme(
 
     // logic for which custom palette to use
     val customColorsPalette = if (isDarkTheme) DarkCustomColorsPalette
-        else LightCustomColorsPalette
+                                else LightCustomColorsPalette
 
     CompositionLocalProvider(
         LocalCustomColors provides customColorsPalette //  custom palette
     ) {
         MaterialTheme(
-            colorScheme = colorScheme, // the MaterialTheme still uses the "normal" palette
+            colorScheme = colorScheme,
         ) {
             content()
         }
