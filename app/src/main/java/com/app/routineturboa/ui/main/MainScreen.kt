@@ -35,6 +35,7 @@ import com.app.routineturboa.RoutineTurboApp
 import com.app.routineturboa.core.models.EventsHandler
 import com.app.routineturboa.core.models.TaskOperationState
 import com.app.routineturboa.core.models.UiScreen
+import com.app.routineturboa.ui.reusable.animation.FullEditingAnimation
 import com.app.routineturboa.ui.reusable.animation.NewTaskScreenAnimation
 import com.app.routineturboa.ui.reusable.animation.SuccessIndicator
 import com.app.routineturboa.ui.reusable.animation.TasksLazyColumnAnimation
@@ -42,6 +43,7 @@ import com.app.routineturboa.ui.scaffold.AppBottomBar
 import com.app.routineturboa.ui.scaffold.AppDrawer
 import com.app.routineturboa.ui.scaffold.AppTopBar
 import com.app.routineturboa.ui.tasks.dialogs.TaskCompletionDialog
+import com.app.routineturboa.ui.tasks.form.FullEditForm
 import com.app.routineturboa.ui.tasks.form.NewTaskForm
 import com.app.routineturboa.ui.tasks.pickers.PickDateDialog
 import com.app.routineturboa.ui.theme.MainLazyColumnPadding
@@ -55,7 +57,7 @@ fun MainScreen(
     showExactAlarmDialog: MutableState<Boolean>
 ) {
     // region: variables
-    val tag = "MainScreen"
+    val TAG = "src MainScreen"
     val context = LocalContext.current
     val coroutineScope = rememberCoroutineScope()
     val lazyListState = rememberLazyListState()
@@ -68,7 +70,7 @@ fun MainScreen(
     val tasksByDate by tasksViewModel.tasksByDate.collectAsState()
     val tasksCompleted by tasksViewModel.taskCompletions.collectAsState()
 
-    val uiState by tasksViewModel.uiState.collectAsState()
+    val uiState by tasksViewModel.appStates.collectAsState()
 
     val eventsHandler = remember { EventsHandler(tasksViewModel) }
     val onStateChangeEvents = eventsHandler.onStateChangeEvents()
@@ -79,10 +81,10 @@ fun MainScreen(
             uiState.uiScreen is UiScreen.FullEditing
 
     // Get the clicked task from the UI state
-    val clickedTask =  uiState.taskContext.clickedTask
+    val clickedTask =  uiState.taskInInteraction.clickedTask
 
     // Get the task below the clicked task from the UI state
-    val taskBelowClicked = uiState.taskContext.taskBelowClickedTask
+    val taskBelowClicked = uiState.taskInInteraction.taskBelowClickedTask
 
     // Determine if scrolling should be enabled
     val isScrollEnabled = remember(uiState.uiScreen) {
@@ -107,15 +109,15 @@ fun MainScreen(
     }
 
     ModalNavigationDrawer(
-        // Rest of the UI color on drawer open
-        scrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.2f),
+        scrimColor = MaterialTheme.colorScheme.surface.copy(alpha = 0.8f),  // behind the drawer
+
         drawerState = drawerState,
         drawerContent = {
             val rememberedClickedTask = remember { clickedTask }
             AppDrawer(
                 drawerState = drawerState,
                 tasksViewModel= tasksViewModel,
-                uiState = uiState,
+                appStates = uiState,
                 onDataOperationEvents = onDataOperationEvents,
                 reminderManager = reminderManager,
                 showExactAlarmDialog = showExactAlarmDialog,
@@ -127,11 +129,10 @@ fun MainScreen(
     ) {
         Scaffold(
             topBar = {
-                // Only show the top bar if isQuickOrFullEditing is false
                 AppTopBar(
                     drawerState = drawerState,
                     selectedDate = selectedDate,
-                    uiState = uiState,
+                    appStates = uiState,
                     onStateEvents = onStateChangeEvents,
                     onDataEvents = onDataOperationEvents,
                 )
@@ -153,7 +154,7 @@ fun MainScreen(
 
             // Show Main TasksLazyColumn
             TasksLazyColumnAnimation(
-                visible = uiState.uiScreen.shouldShowLazyColumn() ?: true
+                visible = uiState.uiScreen.shouldShowLazyColumn() != false
             ) {
                 LazyColumn(
                     state = lazyListState,
@@ -176,7 +177,7 @@ fun MainScreen(
                                 task = task,
                                 indexInList = index,
                                 lazyListState = lazyListState,
-                                uiState = uiState,
+                                appStates = uiState,
                                 onStateChangeEvents = onStateChangeEvents,
                                 onDataOperationEvents = onDataOperationEvents,
                             )
@@ -219,6 +220,26 @@ fun MainScreen(
                 
             }
 
+            // Full Editing
+            FullEditingAnimation(visible = (uiState.uiScreen is UiScreen.FullEditing) &&
+                    (uiState.taskInInteraction.inEditTask?.id == clickedTask?.id)) {
+
+                val rememberedClickedTask = remember(clickedTask) { clickedTask }
+                val rememberedTaskBelowClicked = remember(taskBelowClicked) { taskBelowClicked }
+
+                if (rememberedClickedTask != null) {
+                    // Remember the clicked and task below (but only after new task screen is first shown)
+                    FullEditForm(
+                        paddingValues = paddingValues,
+                        taskInEdit = rememberedClickedTask,
+                        onStateChangeEvents = onStateChangeEvents,
+                        onDataOperationEvents = onDataOperationEvents,
+                        taskOperationState = uiState.taskOperationState,
+                    )
+                }
+
+            }
+
             // Show DatePickerDialog
             NewTaskScreenAnimation(
                 visible = uiState.uiScreen is UiScreen.DatePicker
@@ -243,7 +264,7 @@ fun MainScreen(
 
             // show SuccessIndicator for the new task
             if (uiState.taskOperationState is TaskOperationState.Success) {
-                Log.d(tag, "Showing SuccessIndicator after a new task.")
+                Log.d(TAG, "Showing SuccessIndicator after a new task.")
                 Box(
                     modifier = Modifier
                         .fillMaxSize()

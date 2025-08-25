@@ -21,7 +21,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import com.app.routineturboa.data.room.entities.TaskCompletionEntity
-import com.app.routineturboa.data.room.entities.TaskCompletionHistory
+import com.app.routineturboa.data.room.TaskCompletionHistory
 
 @Composable
 fun TaskCompletionDialog(

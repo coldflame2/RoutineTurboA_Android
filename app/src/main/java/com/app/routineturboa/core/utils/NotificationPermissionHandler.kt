@@ -23,7 +23,7 @@ import androidx.core.content.ContextCompat
 class NotificationPermissionHandler {
 
     companion object {
-        private const val TAG = "NotificationPermissionHandler"
+        private const val TAG = "src NotificationPermissionHandler"
 
         private lateinit var requestPermissionLauncher: ActivityResultLauncher<String>
 

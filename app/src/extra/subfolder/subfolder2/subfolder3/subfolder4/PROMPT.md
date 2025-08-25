@@ -172,8 +172,8 @@ val mainTaskId: Int? = null,
 val startDate: LocalDate? = null,
 val isRecurring: Boolean? = false,
 val recurrenceType: RecurrenceType? = null,
-val recurrenceInterval: Int? = null,
-val recurrenceEndDate: LocalDate? = null
+val recurrenceFrequency: Int? = null,
+val endDate: LocalDate? = null
 )`
 
 `@Entity(

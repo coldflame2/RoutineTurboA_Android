@@ -6,8 +6,8 @@ import java.time.LocalTime
 import java.time.format.DateTimeFormatter
 import java.util.Locale
 
-object Converters {
-    const val tag = "Converters"
+object RoutineTurboTypeConverters {
+    const val TAG = "src RoutineTurboTypeConverters"
 
     private val dateFormatter = DateTimeFormatter.ISO_LOCAL_DATE  // 2011-12-03'
     private val timeFormatter = DateTimeFormatter.ISO_LOCAL_TIME  // 10:15:30
@@ -61,18 +61,19 @@ object Converters {
     // ------------------- Additional Utility converter functions -----------------
 
     // Convert a UI-friendly time string (e.g., "09:00 AM") to LocalTime
-    fun uiStringToTime(uiTimeString: String?): LocalTime? {
+    fun uiStringToTime(uiTimeString: String?, fallback: LocalTime = LocalTime.MIDNIGHT): LocalTime {
         uiTimeString?.let { timeString ->
-            possibleUiTimeFormatters.forEach { uiTimeFormatter ->
+            for (formatter in possibleUiTimeFormatters) {
                 try {
-                    return LocalTime.parse(timeString, uiTimeFormatter)
-                } catch (e: Exception) {
-                    // Ignore parsing exceptions and continue with the next format
+                    return LocalTime.parse(timeString, formatter)
+                } catch (_: Exception) {
+                    // ignore and try next
                 }
             }
         }
-        return null  // if uiTimeString is null
+        return fallback // ensures we never return null
     }
+
 
     // Convert LocalTime to UI-friendly time string (e.g., "09:00 AM")
     fun timeToUiString(time: LocalTime?): String? {

@@ -27,9 +27,9 @@ fun PickDateDialog(
     onDateChange: (LocalDate) -> Unit,
     onCancel: () -> Unit,
 ) {
-    val tag = "PickDateDialog"
+    val TAG = "src PickDateDialog"
 
-    Log.d(tag, "PickDateDialog starts...")
+    Log.d(TAG, "PickDateDialog starts...")
 
     val initialDateMillis = selectedDate?.atStartOfDay(ZoneOffset.UTC)?.toInstant()
         ?.toEpochMilli()
@@ -43,16 +43,16 @@ fun PickDateDialog(
         confirmButton = {
             ElevatedButton(
                 onClick = {
-                    Log.d(tag, "clicked on DatePicker")
+                    Log.d(TAG, "clicked on DatePicker")
                     val millis = datePickerState.selectedDateMillis
                     if (millis != null) {
-                        Log.d(tag, "$millis")
+                        Log.d(TAG, "$millis")
                         val datePicked = Instant.ofEpochMilli(millis)
                             .atZone(ZoneId.systemDefault())
                             .toLocalDate()
                         onDateChange(datePicked)
                     } else {
-                        Log.d(tag, "null.")
+                        Log.d(TAG, "null.")
                     }
                 },
                 modifier = Modifier

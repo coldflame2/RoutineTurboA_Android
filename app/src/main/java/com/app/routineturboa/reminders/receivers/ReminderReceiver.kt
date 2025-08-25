@@ -9,7 +9,7 @@ import com.app.routineturboa.reminders.NotificationHelper
 class ReminderReceiver : BroadcastReceiver() {
 
     companion object {
-        private const val TAG = "ReminderReceiver"
+        private const val TAG = "src ReminderReceiver"
     }
 
     override fun onReceive(context: Context, intent: Intent) {

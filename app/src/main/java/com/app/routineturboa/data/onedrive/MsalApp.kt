@@ -24,8 +24,10 @@ import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 import kotlin.coroutines.suspendCoroutine
 
+private const val TAG = "src MsalApp"
+
+
 class MsalApp(context: Context) {
-    private val tag = "MsalAuthManager"
 
     // Track initialization state with StateFlow
     private val _isInitialized = MutableStateFlow(false)
@@ -36,11 +38,12 @@ class MsalApp(context: Context) {
     var currentAccount: IAccount? = null
 
     init {
+        Log.d(TAG, "MsalApp init(): Creating Msal App...")
         createMsalApplication()
     }
 
     private fun createMsalApplication() {
-        Log.d(tag, "Creating MSAL single account application")
+        Log.d(TAG, "Creating MSAL single account application")
 
         // Run MSAL client creation on a background thread
         CoroutineScope(Dispatchers.IO).launch {
@@ -69,53 +72,49 @@ class MsalApp(context: Context) {
     private fun getMsalClientListener():
             IPublicClientApplication.ISingleAccountApplicationCreatedListener {
 
-        Log.d(tag, "Creating MSAL client listener")
+        Log.d(TAG, "Creating MSAL client listener")
 
         return object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
             override fun onCreated(msalApplication: ISingleAccountPublicClientApplication) {
-                Log.d(tag, "MSAL client created successfully")
+                Log.d(TAG, "MSAL client created successfully")
                 singleAccountApp = msalApplication
                 _isInitialized.value = true // Update initialization state
             }
 
             override fun onError(exception: MsalException) {
-                Log.e(tag, "MSAL client listener creation error: ${exception.message}")
+                Log.e(TAG, "MSAL client listener creation error: ${exception.message}")
                 _isInitialized.value = false // Ensure initialization state is false on error
             }
         }
     }
 
-    suspend fun waitForInitialization() {
-        Log.d(tag, "Waiting for MSAL initialization...")
-        isInitialized.first { initialized ->
-            if (initialized) {
-                Log.d(tag, "MSAL initialized successfully.")
-                true // Breaks out of the `first` function when `initialized` is true
-            } else {
-                false
-            }
+    suspend fun waitForInitialization(timeoutMs: Long = 15_000) {
+        Log.d(TAG, "Waiting for MSAL initialization...")
+        withTimeout(timeoutMs) {
+            isInitialized.first { it } // suspends until true
         }
+        Log.d(TAG, "MSAL initialized successfully.")
     }
 
     suspend fun getCurrentAccount(): IAccount? = suspendCancellableCoroutine { continuation ->
-        Log.d(tag, "Getting current account...")
+        Log.d(TAG, "Getting current account...")
 
         singleAccountApp?.getCurrentAccountAsync(
             object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
                 override fun onAccountLoaded(activeAccount: IAccount?) {
-                    Log.d(tag, "Current account loaded: ${activeAccount?.username}")
+                    Log.d(TAG, "Current account loaded: ${activeAccount?.username}")
                     currentAccount = activeAccount
                     continuation.resume(activeAccount)
                 }
 
                 override fun onAccountChanged(priorAccount: IAccount?, newAccount: IAccount?) {
-                    Log.d(tag, "Account changed: ${newAccount?.username}")
+                    Log.d(TAG, "Account changed: ${newAccount?.username}")
                     currentAccount = newAccount
                     continuation.resume(newAccount)
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Error getting current account", exception)
+                    Log.e(TAG, "Error getting current account", exception)
                     currentAccount = null
                     continuation.resumeWithException(exception)
                 }
@@ -136,19 +135,24 @@ class MsalApp(context: Context) {
         val account = getCurrentAccount()
 
         return suspendCoroutine { continuation ->
+
+            // if account found
             if (account != null) {
-                Log.d(tag, "Attempting silent token acquisition for account: ${account.username}")
+                Log.d(TAG, "Attempting silent token acquisition for account: ${account.username}")
                 // Proceed with silent token acquisition
                 acquireAuthenticationResultSilently(account, activity, continuation)
-            } else {
-                Log.d(tag, "No account available, proceeding with interactive login")
-                signInAttempt(activity, continuation)
+            }
+
+            // if account not found
+            else {
+                Log.d(TAG, "No account available, proceeding with interactive login")
+                interactiveSignIn(activity, continuation)
             }
         }
     }
 
 
-    private fun signInAttempt(
+    private fun interactiveSignIn(
         activity: Activity,
         continuation: Continuation<IAuthenticationResult>
     ) {
@@ -157,18 +161,18 @@ class MsalApp(context: Context) {
             .withScopes(listOf("User.Read", "Files.Read"))
             .withCallback(object : AuthenticationCallback {
                 override fun onSuccess(result: IAuthenticationResult) {
-                    Log.d(tag, "Interactive login successful")
+                    Log.d(TAG, "Interactive login successful")
                     currentAccount = result.account
                     continuation.resume(result)
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Interactive login error: ${exception.message}")
+                    Log.e(TAG, "Interactive login error: ${exception.message}")
                     continuation.resumeWithException(exception)
                 }
 
                 override fun onCancel() {
-                    Log.d(tag, "Interactive login canceled")
+                    Log.d(TAG, "Interactive login canceled")
                     continuation.resumeWithException(Exception("Login canceled"))
                 }
             })
@@ -192,13 +196,13 @@ class MsalApp(context: Context) {
             .fromAuthority(account.authority)
             .withCallback(object : SilentAuthenticationCallback {
                 override fun onSuccess(result: IAuthenticationResult) {
-                    Log.d(tag, "Silent token acquisition successful")
+                    Log.d(TAG, "Silent token acquisition successful")
                     currentAccount = result.account
                     continuation.resume(result)
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Silent token acquisition error: ${exception.message}")
+                    Log.e(TAG, "Silent token acquisition error: ${exception.message}")
                     handleSilentTokenError(exception, continuation, activity)
                 }
             })
@@ -218,23 +222,23 @@ class MsalApp(context: Context) {
     ) {
         when (exception) {
             is MsalUiRequiredException -> {
-                Log.d(tag, "UI required exception, proceeding with interactive login")
-                signInAttempt(activity, continuation)
+                Log.d(TAG, "UI required exception, proceeding with interactive login")
+                interactiveSignIn(activity, continuation)
             }
             is MsalClientException -> {
                 if (exception.errorCode == MsalClientException.NO_CURRENT_ACCOUNT) {
-                    Log.d(tag, "No current account, proceeding with interactive login")
+                    Log.d(TAG, "No current account, proceeding with interactive login")
                     currentAccount = null
-                    signInAttempt(activity, continuation)
+                    interactiveSignIn(activity, continuation)
                 } else {
-                    Log.e(tag, "MsalClientException occurred: ${exception.errorCode}")
+                    Log.e(TAG, "MsalClientException occurred: ${exception.errorCode}")
                     signOut {
-                        signInAttempt(activity, continuation)
+                        interactiveSignIn(activity, continuation)
                     }
                 }
             }
             else -> {
-                Log.e(tag, "Unhandled exception during silent token acquisition: ${exception.message}")
+                Log.e(TAG, "Unhandled exception during silent token acquisition: ${exception.message}")
                 continuation.resumeWithException(exception)
             }
         }
@@ -242,25 +246,25 @@ class MsalApp(context: Context) {
 
     fun signOut(onComplete: () -> Unit) {
         if (currentAccount == null) {
-            Log.d(tag, "No account to sign out.")
+            Log.d(TAG, "No account to sign out.")
             onComplete()
             return
         }
 
         singleAccountApp?.signOut(object : ISingleAccountPublicClientApplication.SignOutCallback {
             override fun onSignOut() {
-                Log.d(tag, "Signed out successfully")
+                Log.d(TAG, "Signed out successfully")
                 currentAccount = null
                 onComplete()
             }
 
             override fun onError(exception: MsalException) {
-                Log.e(tag, "Sign out error: ${exception.message}")
+                Log.e(TAG, "Sign out error: ${exception.message}")
                 currentAccount = null
                 onComplete()
             }
         }) ?: run {
-            Log.e(tag, "MSAL client is not initialized.")
+            Log.e(TAG, "MSAL client is not initialized.")
             onComplete()
         }
     }
@@ -274,7 +278,7 @@ class MsalApp(context: Context) {
      * @return The access token, or null if an error occurs.
      */
     private suspend fun acquireTokenSilently(account: IAccount): String? = suspendCoroutine { continuation ->
-        Log.d(tag, "Acquiring tokens silently for profile image...")
+        Log.d(TAG, "Acquiring tokens silently for profile image...")
         val silentParameters = AcquireTokenSilentParameters.Builder()
             .forAccount(account)
             .withScopes(listOf("User.Read", "Files.Read"))
@@ -285,7 +289,7 @@ class MsalApp(context: Context) {
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Error acquiring token silently: ${exception.message}. Account: $account")
+                    Log.e(TAG, "Error acquiring token silently: ${exception.message}. Account: $account")
                     continuation.resumeWithException(exception)
                 }
             })
@@ -308,7 +312,7 @@ class MsalApp(context: Context) {
     }
 
     suspend fun getProfileImageUrl(): String? {
-        Log.d(tag, "Getting profile image URL...")
+        Log.d(TAG, "Getting profile image URL...")
         val account = getCurrentAccount() ?: return null
 
         return withContext(Dispatchers.IO) {
@@ -325,16 +329,16 @@ class MsalApp(context: Context) {
                     val byteArray = response.body?.bytes()
                     byteArray?.let {
                         val localProfileImagePath = saveImageToFile(it)
-                        Log.d(tag, "Local profile image path: $localProfileImagePath")
+                        Log.d(TAG, "Local profile image path: $localProfileImagePath")
                         localProfileImagePath  // this is the value that the function returns
                     }
                 } else {
-                    Log.e(tag, "Failed to fetch profile image, response code: ${response.code}")
+                    Log.e(TAG, "Failed to fetch profile image, response code: ${response.code}")
                     null
                 }
 
             } catch (e: Exception) {
-                Log.e(tag, "Error fetching profile image: ${e.message}")
+                Log.e(TAG, "Error fetching profile image: ${e.message}")
                 e.printStackTrace()
                 null
             }

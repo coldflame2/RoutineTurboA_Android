@@ -19,7 +19,6 @@ import androidx.compose.material.icons.filled.KeyboardArrowDown
 import androidx.compose.material.icons.filled.KeyboardArrowUp
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Sync
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -38,9 +37,8 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import coil.compose.AsyncImage
-import com.app.routineturboa.core.models.OnedriveSyncState
 import com.app.routineturboa.core.models.SignInStatus
-import com.app.routineturboa.core.models.UiState
+import com.app.routineturboa.core.models.AppStates
 import com.app.routineturboa.ui.reusable.animation.LoadingSpinner
 import com.app.routineturboa.ui.theme.LocalCustomColors
 import kotlinx.coroutines.launch
@@ -50,9 +48,9 @@ fun SignInAndSyncButtons(
     onSyncClick: (Context) -> Unit,
     onSignInClick: (Activity) -> Unit,
     onSignOutClick: (Activity) -> Unit,
-    uiState: UiState,
+    appStates: AppStates,
 ) {
-    val tag = "SignInAndSyncButtons"
+    val TAG = "src SignInAndSyncButtons"
     val coroutineScope = rememberCoroutineScope()
 
     val customColors = LocalCustomColors.current
@@ -62,8 +60,8 @@ fun SignInAndSyncButtons(
 
     var isExpanded by remember { mutableStateOf(false) }
 
-    val msalAuthState = uiState.msalAuthState
-    val isSignedIn = msalAuthState.isSignedIn
+    val msalAuthState = appStates.msalAuthState
+    val isSignedIn = (msalAuthState.signInStatus == SignInStatus.SignedIn)
     val username = msalAuthState.username
     val profileImageUrl = msalAuthState.profileImageUrl
     val signInStatus = msalAuthState.signInStatus
@@ -191,7 +189,7 @@ fun SignInAndSyncButtons(
                 Row(
                     modifier = Modifier
                         .clickable {
-                            Log.d(tag, "Sync Clicked")
+                            Log.d(TAG, "Sync Clicked")
                             onSyncClick(context)
                         }
                         .fillMaxWidth()

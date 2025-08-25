@@ -13,14 +13,14 @@ import kotlinx.coroutines.launch
 import javax.inject.Inject
 
 class TaskCompletionReceiver : BroadcastReceiver() {
-    val tag = "TaskCompletionReceiver"
+    val TAG = "src TaskCompletionReceiver"
 
     override fun onReceive(context: Context, intent: Intent) {
         val app = context.applicationContext as RoutineTurboApp
         val repository = app.appRepository
 
         // Log that the receiver has been triggered
-        Log.d(tag, "TaskCompletionReceiver triggered")
+        Log.d(TAG, "TaskCompletionReceiver triggered")
 
         // Log the taskId from the intent extras for testing purposes
         val taskId = intent.getIntExtra("TASK_ID", -1)

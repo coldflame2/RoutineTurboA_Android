@@ -5,7 +5,7 @@ package com.app.routineturboa
 
 
 class MainActivity : ComponentActivity() {
-    private val tag = "MainActivity"
+    private val TAG = "src MainActivity"
     private lateinit var isNotificationPermissionGiven: MutableState<Boolean>
     private lateinit var showPermissionDialog: MutableState<Boolean>
     private lateinit var reminderManager: ReminderManager
@@ -13,7 +13,7 @@ class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.S)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d(tag, "onCreate for MainActivity")
+        Log.d(TAG, "onCreate for MainActivity")
 
         // Set to true to make system windows visible
         WindowCompat.setDecorFitsSystemWindows(window, true)
@@ -53,7 +53,7 @@ class MainActivity : ComponentActivity() {
 
                 // Show AlertDialog for granting permissions
                 if (showPermissionDialog.value) {
-                    Log.d(tag, "Permissions not given. Showing dialog for granting permissions.")
+                    Log.d(TAG, "Permissions not given. Showing dialog for granting permissions.")
 
                     AlertDialog(
                         title = { Text("Notification Permission") },
@@ -139,7 +139,7 @@ abstract class RoutineDatabase : RoomDatabase() {
     abstract fun taskDao(): TaskDao
 
     companion object {
-        private const val TAG = "RoutineDatabase"
+        private const val TAG = "src RoutineDatabase"
 
         @Volatile
         private var INSTANCE: RoutineDatabase? = null
@@ -164,7 +164,7 @@ abstract class RoutineDatabase : RoomDatabase() {
 package com.app.routineturboa.data.local
 
 
-const val tag = "TaskDao"
+const val TAG = "src TaskDao"
 
 @Dao
 interface TaskDao {
@@ -196,7 +196,7 @@ interface TaskDao {
     @Transaction
     suspend fun updateTasksWithNewPositions(tasks: List<TaskEntity>) {
         tasks.forEach { task ->
-            Log.d(tag, "Updating task '${task.name}'. task ID: ${task.id}, position: ${task.position}" )
+            Log.d(TAG, "Updating task '${task.name}'. task ID: ${task.id}, position: ${task.position}" )
             updateTaskPosition(task.id, task.position)
         }
     }
@@ -204,7 +204,7 @@ interface TaskDao {
     @Transaction
     suspend fun updateTasksWithNewIds(tasks: List<TaskEntity>) {
         tasks.forEach { task ->
-            Log.d(tag, "Updating task '${task.name}'. task ID: ${task.id}" )
+            Log.d(TAG, "Updating task '${task.name}'. task ID: ${task.id}" )
             updateTaskId(task.id)
         }
     }
@@ -330,7 +330,7 @@ fun TasksLazyColumn(
     tasksUiState: TasksUiState,
     taskEventsToFunctions: TaskEventsToFunctions
 ) {
-    val tag = "TasksLazyColumn"
+    val TAG = "src TasksLazyColumn"
     val context = LocalContext.current
     var showLoadingIndicator by remember { mutableStateOf(true) }
 
@@ -646,7 +646,7 @@ fun QuickEdit(
     onConfirmEdit: () -> Unit,
     onCancel: () -> Unit,
 ) {
-    val tag = "QuickEditScreen"
+    val TAG = "src QuickEditScreen"
     val context = LocalContext.current
 
 
@@ -781,7 +781,7 @@ fun QuickEdit(
                         onConfirmEdit()
 
                     } catch (e: Exception) {
-                        Log.e(tag, "Error: $e")
+                        Log.e(TAG, "Error: $e")
                         Toast.makeText(
                             context,
                             "Error saving task values: ${e.message}",
@@ -829,15 +829,15 @@ fun AddTaskDialog(
     onAddClick: (TaskFormData) -> Unit,
     onCancel: () -> Unit
 ) {
-    val tag = "AddTaskDialog"
+    val TAG = "src AddTaskDialog"
 
     if (clickedTask == null) {
-        Log.e(tag, "clickedTask is null")
+        Log.e(TAG, "clickedTask is null")
         Toast.makeText(LocalContext.current, "Click a task first.", Toast.LENGTH_SHORT).show()
         return
     }
 
-    Log.d(tag, "clickedTask: $clickedTask")
+    Log.d(TAG, "clickedTask: $clickedTask")
 
     // Context and Initial Task Data
     val context = LocalContext.current
@@ -872,9 +872,9 @@ fun AddTaskDialog(
 
     var isReminderLinked by remember { mutableStateOf(true) }
 
-    Log.d(tag, "clicked task name and position: ${clickedTask.name} ${clickedTask.position}")
-    Log.d(tag, "clicked task end time: ${clickedTask.endTime}")
-    Log.d(tag, "new task start time: $startTimeFormatted")
+    Log.d(TAG, "clicked task name and position: ${clickedTask.name} ${clickedTask.position}")
+    Log.d(TAG, "clicked task end time: ${clickedTask.endTime}")
+    Log.d(TAG, "new task start time: $startTimeFormatted")
 
     // State to hold selected main task ID
     var linkedMainTaskIdIfHelper by remember { mutableStateOf<Int?>(null) }
@@ -1521,7 +1521,7 @@ package com.app.routineturboa.viewmodel
 
 
 class TasksViewModel(private val repository: DataRepository) : ViewModel() {
-    private val tag = "TasksViewModel"
+    private val TAG = "src TasksViewModel"
 
     val tasks: StateFlow<List<TaskEntity>> = repository.tasks
         // Expose tasks regular flow from Repository as a StateFlow to be collected by UI
@@ -1538,7 +1538,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
 
     // Functions to update UI state
     fun onAnyTaskClick(taskId: Int) {
-        Log.d(tag, "onAnyTaskClick: $taskId")
+        Log.d(TAG, "onAnyTaskClick: $taskId")
         _tasksUiState.update {
             it.copy(
                 clickedTaskId = taskId,
@@ -1571,7 +1571,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
     }
 
     fun onQuickEditClick(taskId: Int) {
-        Log.d(tag, "onQuickEditClick: $taskId")
+        Log.d(TAG, "onQuickEditClick: $taskId")
         _tasksUiState.update {
             it.copy(
                 clickedTaskId = taskId,
@@ -1583,7 +1583,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
     }
 
     fun onFullEditTask(taskId: Int) {
-        Log.d(tag, "onFullEditTask: $taskId")
+        Log.d(TAG, "onFullEditTask: $taskId")
         _tasksUiState.update {
             it.copy(
                 clickedTaskId = null,
@@ -1595,7 +1595,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
     }
 
     fun onShowTaskDetails(taskId: Int) {
-        Log.d(tag, "onShowTaskDetails: $taskId")
+        Log.d(TAG, "onShowTaskDetails: $taskId")
         _tasksUiState.update {
             it.copy(
                 isShowingDetails = true,
@@ -1619,7 +1619,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
     }
 
     fun onCancelEdit() {
-        Log.d(tag, "onCancelEdit")
+        Log.d(TAG, "onCancelEdit")
         _tasksUiState.update {
             it.copy(
                 isAddingNew = false,
@@ -1632,7 +1632,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
     }
 
     fun onConfirmEdit() {
-        Log.d(tag, "onConfirmEdit")
+        Log.d(TAG, "onConfirmEdit")
         _tasksUiState.update {
             it.copy(
                 isAddingNew = false,
@@ -1645,7 +1645,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
     fun onDeleteTask(taskId: Int? = _tasksUiState.value.clickedTaskId) {
         if (taskId == null) return
         val task = tasks.value.find { it.id == taskId } ?: return
-        Log.d(tag, "Deleting task: ${task.name}")
+        Log.d(TAG, "Deleting task: ${task.name}")
         viewModelScope.launch {
             repository.deleteTask(task)
         }
@@ -1681,7 +1681,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
                     repository.syncTasksFromOneDrive(it, context)
                 }
             } catch (e: Exception) {
-                Log.e(tag, "Error syncing tasks from OneDrive", e)
+                Log.e(TAG, "Error syncing tasks from OneDrive", e)
             }
         }
     }
@@ -1728,16 +1728,16 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
 
 
     fun deleteAllTasks() {
-        Log.d(tag, "Deleting all tasks...")
+        Log.d(TAG, "Deleting all tasks...")
         viewModelScope.launch {
             repository.deleteAllTasks()
         }
     }
 
     fun insertDemoTasks(context: Context) {
-        Log.d(tag, "Inserting demo tasks.")
+        Log.d(TAG, "Inserting demo tasks.")
         viewModelScope.launch {
-            Log.d(tag, "First, deleting the tasks...")
+            Log.d(TAG, "First, deleting the tasks...")
             deleteAllTasks()
             try {
                 val demoTasks = getDemoTasks(context)
@@ -1752,7 +1752,7 @@ class TasksViewModel(private val repository: DataRepository) : ViewModel() {
     }
 
     fun insertDefaultTasks() {
-        Log.d(tag, "Initializing Default tasks.")
+        Log.d(TAG, "Initializing Default tasks.")
         viewModelScope.launch {
             try {
                 repository.initializeDefaultTasks()

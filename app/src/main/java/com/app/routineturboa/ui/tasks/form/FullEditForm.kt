@@ -8,8 +8,10 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -29,9 +31,12 @@ import androidx.compose.material.icons.sharp.Timer
 import androidx.compose.material.ripple.rememberRipple
 import androidx.compose.material3.BottomSheetScaffold
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.ExperimentalMaterial3Api
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -60,6 +65,7 @@ import com.app.routineturboa.ui.tasks.pickers.TimePickerField
 import com.app.routineturboa.ui.tasks.childItems.PrimaryTaskView
 import com.app.routineturboa.core.dbutils.TaskTypes
 import com.app.routineturboa.core.dbutils.TaskTypes.utilsGetColor
+import com.app.routineturboa.ui.tasks.childItems.HourColumn
 import com.app.routineturboa.ui.theme.LocalCustomColors
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -67,14 +73,17 @@ import java.time.LocalDate
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun FullEditForm(
+    paddingValues: PaddingValues,  // Passed to top-level surface
     taskInEdit: TaskEntity,
     onStateChangeEvents: StateChangeEvents,
     onDataOperationEvents: DataOperationEvents,
     taskOperationState: TaskOperationState,
 ) {
-    val tag = "NewTaskCreationScreen"
+    val TAG = "src FullEditForm"
     val coroutineScope = rememberCoroutineScope()
     val scrollState = rememberScrollState()
+
+    Log.d(TAG, "FullEditForm called")
 
     val customColors = LocalCustomColors.current
     val cardBgColor = utilsGetColor(customColors, taskInEdit.type)
@@ -95,8 +104,8 @@ fun FullEditForm(
     val startDate by remember { mutableStateOf(initialFormData.startDate) }
     var isRecurring by remember { mutableStateOf(initialFormData.isRecurring) }
     var recurrenceType by remember { mutableStateOf(initialFormData.recurrenceType) }
-    var recurrenceInterval by remember { mutableStateOf(initialFormData.recurrenceInterval) }
-    var recurrenceEndDate by remember { mutableStateOf(initialFormData.recurrenceEndDate) }
+    var recurrenceFrequency by remember { mutableStateOf(initialFormData.recurrenceFrequency) }
+    var endDate by remember { mutableStateOf(initialFormData.endDate) }
 
     // endregion
 
@@ -104,15 +113,15 @@ fun FullEditForm(
     var taskNameError by remember { mutableStateOf<String?>(null) }
     var durationError by remember { mutableStateOf<String?>(null) }
     var taskTypeError by remember { mutableStateOf<String?>(null) }
-    var recurrenceIntervalError by remember { mutableStateOf<String?>(null) }
-    var recurrenceEndDateError by remember { mutableStateOf<String?>(null) }
+    var recurrenceFrequencyError by remember { mutableStateOf<String?>(null) }
+    var endDateError by remember { mutableStateOf<String?>(null) }
     var recurrenceTypeError by remember { mutableStateOf<String?>(null) }
     // endregion
 
     val isInputDataValid by remember {
         derivedStateOf {
             // Validation rules
-            val isTaskNameValid = if (taskName.isNotBlank()) {
+            val isTaskNameValid = if (taskName?.isNotBlank() == true) {
                 taskNameError = null
                 true
             } else {
@@ -148,18 +157,18 @@ fun FullEditForm(
             val isRecurrenceValid = run {
                 if (isRecurring) {
                     val isRecurrenceTypeValid = recurrenceType != null
-                    val isIntervalValid = recurrenceInterval != null && recurrenceInterval!! > 0
-                    val isEndDateValid = recurrenceEndDate == null || recurrenceEndDate!!.isAfter(startDate)
+                    val isIntervalValid = recurrenceFrequency != null && recurrenceFrequency!! > 0
+                    val isEndDateValid = endDate == null || endDate!!.isAfter(startDate)
 
                     // Set specific error messages for each field if needed
                     if (!isRecurrenceTypeValid) {
                         recurrenceTypeError = "Please select a recurrence type"
                     }
                     if (!isIntervalValid) {
-                        recurrenceIntervalError = "Interval must be a positive number"
+                        recurrenceFrequencyError = "Interval must be a positive number"
                     }
                     if (!isEndDateValid) {
-                        recurrenceEndDateError = "End date must be after start date or left blank"
+                        endDateError = "End date must be after start date or left blank"
                     }
 
                     // Combine all recurrence validations
@@ -185,62 +194,88 @@ fun FullEditForm(
         }
     }
 
+    // ---- Interface setup ---- //
+
     BottomSheetScaffold(
-        // Cancel and Confirm Buttons
+        sheetPeekHeight = 80.dp, // Bottom sheet height when collapsed
+
+        // Buttons in the bottom sheet (Cancel and Confirm)
         sheetContent = {
-            // Add/Cancel buttons
+            // Cancel and Confirm Changes buttons
             Row(
                 horizontalArrangement = Arrangement.SpaceBetween,
-                modifier = Modifier.fillMaxWidth().padding(top=0.dp, bottom=0.dp).height(100.dp)
+                modifier = Modifier.fillMaxWidth().padding(top=50.dp, bottom=0.dp).height(90.dp)
             ) {
-                // Cancel Button
-                Button(
-                    onClick = { onStateChangeEvents.onDismissOrReset(taskInEdit) }
+                Row(
+                    horizontalArrangement = Arrangement.spacedBy(16.dp),
+                    modifier = Modifier.fillMaxWidth()
                 ) {
-                    Text("Cancel")
+                    // Cancel button – outlined, neutral
+                    OutlinedButton(
+                        onClick = { onStateChangeEvents.onDismissOrReset(taskInEdit) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),   // taller but not oversized
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
+                        Text("Cancel")
+                    }
+
+                    // Confirm button – filled, primary
+                    Button(
+                        onClick = {
+                            Log.d(TAG, "New Task Confirm clicked on AddTaskDialog")
+                            coroutineScope.launch {
+                                val updatedFormData = initialFormData.copy(
+                                    name = taskName,
+                                    startTime = startTime,
+                                    endTime = endTime,
+                                    notes = notes,
+                                    type = taskType,
+                                    position = taskPosition,
+                                    duration = durationLong,
+                                    reminder = reminder,
+                                    linkedMainIfHelper = linkedMainIfHelper,
+                                    startDate = startDate,
+                                    isRecurring = isRecurring,
+                                    recurrenceType = recurrenceType.takeIf { isRecurring },
+                                    recurrenceFrequency = recurrenceFrequency.takeIf { isRecurring },
+                                    endDate = endDate.takeIf { isRecurring }
+                                )
+                                onDataOperationEvents.onUpdateTaskConfirmClick(updatedFormData)
+                            }
+                        },
+                        enabled = isInputDataValid,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+                    ) {
+                        Text("Confirm")
+                    }
                 }
 
-                Button(
-                    enabled = isInputDataValid,
-
-                    onClick = {
-                        Log.d(tag, "New Task Confirm clicked on AddTaskDialog")
-
-                        coroutineScope.launch {
-                            val updatedFormData = initialFormData.copy(
-                                name = taskName,
-                                startTime = startTime,
-                                endTime = endTime,
-                                notes = notes,
-                                type = taskType,
-                                position = taskPosition,
-                                duration = durationLong,
-                                reminder = reminder,
-                                linkedMainIfHelper = linkedMainIfHelper,
-                                startDate = startDate,
-                                isRecurring = isRecurring,
-                                recurrenceType = recurrenceType.takeIf { isRecurring }, // Set only if recurring
-                                recurrenceInterval = recurrenceInterval.takeIf { isRecurring },
-                                recurrenceEndDate = recurrenceEndDate.takeIf { isRecurring }
-                            )
-                            onDataOperationEvents.onUpdateTaskConfirmClick(
-                                updatedFormData,
-                            )
-                        }
-                    }
-                ) { Text("Confirm Changes") }
             }
         },
-        sheetPeekHeight = 60.dp // Adjust height to fit your buttons
     ) {
         Surface(
             modifier = Modifier
-                .padding(bottom=90.dp)
+                .padding(paddingValues)
                 .fillMaxWidth()
                 .verticalScroll(scrollState)
         ) {
             Column{
-                // region: Reference clickedTask
+                // region: For reference view: Single PrimaryTaskView of clicked task (task being edited)
                 Card(
                     // region: card properties
                     modifier = Modifier
@@ -253,6 +288,17 @@ fun FullEditForm(
 
                     Row {
                         Spacer(modifier = Modifier.width(5.dp))
+
+                        HourColumn(
+                            // region: arguments
+                            startTime = taskInEdit.startTime,
+                            duration = taskInEdit.duration,
+                            isThisTaskClicked = false,
+                            isCurrentTask = false,
+                            height = 60.dp,
+                            topPadding = 8.dp
+                            //endregion
+                        )
 
                         PrimaryTaskView(
                             task = taskInEdit,
@@ -268,8 +314,14 @@ fun FullEditForm(
                 }
                 //endregion
 
-                // Task details input
-                Column{
+                // region: Form to edit task details
+                Column(
+                    modifier = Modifier
+                        .padding(5.dp)
+                        .fillMaxWidth()
+                        .fillMaxHeight(),
+                    verticalArrangement = Arrangement.spacedBy(1.dp)
+                ){
                     // region: Task name input
                     CustomTextField(
                         modifier = Modifier.fillMaxWidth(),
@@ -287,7 +339,7 @@ fun FullEditForm(
                         TimePickerField(
                             value = startTime,
                             onValueChange = {
-                                Log.d(tag, "Clicked")
+                                Log.d(TAG, "Clicked")
                                 startTime = it
                             },
                             label = "Start",
@@ -449,8 +501,8 @@ fun FullEditForm(
                                     // Recurrence interval
                                     Box(modifier = Modifier.weight(0.5f)) {
                                         CustomTextField(
-                                            value = recurrenceInterval.toString(),
-                                            onValueChange = { recurrenceInterval = it.toInt() },
+                                            value = recurrenceFrequency.toString(),
+                                            onValueChange = { recurrenceFrequency = it.toInt() },
                                             label = "Interval",
                                             placeholder = "Enter interval (1 for daily)"
                                         )
@@ -461,8 +513,8 @@ fun FullEditForm(
                                 // Recurrence end date
                                 CustomTextField(
                                     modifier = Modifier.fillMaxWidth(),
-                                    value = recurrenceEndDate?.toString() ?: "",
-                                    onValueChange = { recurrenceEndDate = LocalDate.parse(it) },
+                                    value = endDate?.toString() ?: "",
+                                    onValueChange = { endDate = LocalDate.parse(it) },
                                     label = "Recurrence End Date (optional)",
                                     placeholder = "Enter end date"
                                 )
@@ -484,7 +536,6 @@ fun FullEditForm(
 
                 }
             }
-
         }
     }
 

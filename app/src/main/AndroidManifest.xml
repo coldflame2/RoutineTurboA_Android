@@ -41,7 +41,7 @@
                 <category android:name="android.intent.category.BROWSABLE" />
                 <data android:scheme="msauth"
                     android:host="com.app.routineturboa"
-                    android:path="/auth" />
+                    android:path="/jutIFXDeErqi+i+KjilZC5DtWWA="/>
             </intent-filter>
         </activity>
         <receiver android:name=".reminders.receivers.ReminderReceiver" />

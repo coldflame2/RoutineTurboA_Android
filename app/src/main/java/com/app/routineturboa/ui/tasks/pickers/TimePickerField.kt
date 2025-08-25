@@ -23,8 +23,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import com.app.routineturboa.core.dbutils.Converters.timeToString
-import com.app.routineturboa.core.dbutils.Converters.timeToUiString
+import com.app.routineturboa.core.dbutils.RoutineTurboTypeConverters.timeToUiString
 import java.time.LocalTime
 
 @Composable

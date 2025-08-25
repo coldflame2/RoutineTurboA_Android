@@ -23,7 +23,7 @@ class ReminderManager @Inject constructor(
 ) {
 
     companion object {
-        private const val TAG = "ReminderManager"
+        private const val TAG = "src ReminderManager"
         const val CHANNEL_ID = "task_reminders_channel"
         private const val SNOOZE_DURATION_MINUTES = 10
     }
@@ -39,7 +39,7 @@ class ReminderManager @Inject constructor(
     suspend fun scheduleAllReminders(selectedDate: LocalDate): Boolean {
         Log.d(TAG, "Scheduling reminders for all tasks...")
 
-        val tasks = appRepository.getTasksForDate(selectedDate).first()
+        val tasks = appRepository.getTasksByDate(selectedDate).first()
         Log.d(TAG, "Number of tasks to schedule: ${tasks.size} for date: $selectedDate")
 
         var permissionMissing = false

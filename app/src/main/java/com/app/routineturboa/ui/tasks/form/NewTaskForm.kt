@@ -1,6 +1,7 @@
 package com.app.routineturboa.ui.tasks.form
 
 import android.util.Log
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -12,6 +13,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.AddTask
@@ -20,8 +22,11 @@ import androidx.compose.material.icons.sharp.AddAlert
 import androidx.compose.material.icons.sharp.Start
 import androidx.compose.material.icons.sharp.Timer
 import androidx.compose.material3.Button
+import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
@@ -57,22 +62,26 @@ import java.time.LocalDate
 fun NewTaskForm(
     paddingValues: PaddingValues,  // Passed to top-level surface
     clickedTaskOrNull: TaskEntity?,  // Remembered before passing
-    taskBelowClickedOrNull: TaskEntity?,  // Remember before passing
+    taskBelowClickedOrNull: TaskEntity?,  // Remembered before passing
     selectedDate: LocalDate?,
     onStateChangeEvents: StateChangeEvents,
     onDataOperationEvents: DataOperationEvents,
     taskOperationState: TaskOperationState,
 ) {
-    val tag = "NewTaskForm"
+    val TAG = "src NewTaskForm"
+
     val coroutineScope = rememberCoroutineScope()
-    Log.d(tag, "NewTaskForm: recomposing")
-    Log.d(tag, "taskBelowClicked: $taskBelowClickedOrNull")
+    val scrollState = rememberScrollState()
 
     val clickedTask = clickedTaskOrNull ?: return
     val taskBelowClicked = taskBelowClickedOrNull ?: return
-    Log.d(tag, "taskBelowClicked: $taskBelowClicked")
-    // region: State variables for new task details
+
+    val taskColor = getTaskColor(clickedTask.type)  // used in reference view
+
+
     val initialFormData = (taskOperationState as? TaskOperationState.FillingDetails)?.formData ?: return
+
+    // region: State variables for new task details
 
     var taskName by remember { mutableStateOf(initialFormData.name) }
     var startTime by remember { mutableStateOf(initialFormData.startTime) }
@@ -85,10 +94,13 @@ fun NewTaskForm(
     val taskPosition by remember { mutableStateOf(initialFormData.position) }
     var isRecurring by remember { mutableStateOf(initialFormData.isRecurring) }
     var recurrenceType by remember { mutableStateOf(initialFormData.recurrenceType) }
-    var recurrenceInterval by remember { mutableStateOf(initialFormData.recurrenceInterval) }
-    var recurrenceEndDate by remember { mutableStateOf(initialFormData.recurrenceEndDate) }
+    var recurrenceFrequency by remember { mutableStateOf(initialFormData.recurrenceFrequency) }
+    var endDate by remember { mutableStateOf(initialFormData.endDate) }
 
     // endregion
+
+
+    // region: Error checking and input data validation
 
     var taskNameError by remember { mutableStateOf<String?>(null) }
     var durationError by remember { mutableStateOf<String?>(null) }
@@ -97,7 +109,7 @@ fun NewTaskForm(
     val isInputDataValid by remember {
         derivedStateOf {
             // Validation rules
-            val isTaskNameValid = if (taskName.isNotBlank()) {
+            val isTaskNameValid = if (taskName?.isNotBlank() == true) {
                 taskNameError = null
                 true
             } else {
@@ -125,11 +137,12 @@ fun NewTaskForm(
             val isHelperTaskValid = if (taskType == TaskTypes.HELPER) {
                 linkedMainIfHelper != null
             } else { true }
+
             val isRecurrenceValid = run {
-                val localRecurrentInterval = recurrenceInterval
+                val localRecurrentInterval = recurrenceFrequency
                 if (isRecurring && localRecurrentInterval != null) {
                     localRecurrentInterval > 0 &&
-                            (recurrenceEndDate == null)
+                            (endDate == null)
                 } else { true }
             }
 
@@ -144,10 +157,10 @@ fun NewTaskForm(
         }
     }
 
-    val scrollState = rememberScrollState()
+    // endregion
 
-    val taskColor = getTaskColor(clickedTask.type)  // used in reference view
 
+    // ---- Interface setup ---- //
 
     Surface(
         modifier = Modifier
@@ -157,15 +170,13 @@ fun NewTaskForm(
     ) {
         Column {
 
-            // region: reference task (clickedTask)
+            // region: For reference view: Single PrimaryTaskView of clicked task
             Card(
-                // region: card properties
                 modifier = Modifier
                     .padding(end = 10.dp)
                     .height(60.dp), // animated height
                 colors = CardDefaults.cardColors(containerColor = taskColor.copy(alpha = 0.6f)),
                 shape = RectangleShape,
-                // endregion
             ) {
                 Row {
                     Spacer(modifier = Modifier.width(5.dp))
@@ -194,12 +205,12 @@ fun NewTaskForm(
             }
             // endregion
 
-            // Task details input
+            // region: Form to fill task details
             Column(
                 modifier = Modifier
                     .padding(8.dp)
                     .fillMaxWidth(),
-                verticalArrangement = Arrangement.spacedBy(10.dp)
+                verticalArrangement = Arrangement.spacedBy(1.dp)
             ) {
                 // region: Task name input
                 CustomTextField(
@@ -222,7 +233,7 @@ fun NewTaskForm(
                     TimePickerField(
                         value = startTime,
                         onValueChange = {
-                            Log.d(tag, "Clicked")
+                            Log.d(TAG, "Clicked")
                             startTime = it
                         },
                         label = "Start Time",
@@ -300,8 +311,6 @@ fun NewTaskForm(
                     )
                 }
 
-
-
                 // region: Recurrence checkbox
                 Row(
                     modifier = Modifier.fillMaxWidth(),
@@ -332,8 +341,8 @@ fun NewTaskForm(
 
                         Box(modifier = Modifier.weight(0.5f)) {
                             CustomTextField(
-                                value = recurrenceInterval.toString(),
-                                onValueChange = { recurrenceInterval = it.toInt() },
+                                value = recurrenceFrequency.toString(),
+                                onValueChange = { recurrenceFrequency = it.toInt() },
                                 label = "Interval",
                                 placeholder = "Enter interval (1 for daily)"
                             )
@@ -347,8 +356,8 @@ fun NewTaskForm(
                     // Recurrence end date
                     CustomTextField(
                         modifier = Modifier.fillMaxWidth(),
-                        value = recurrenceEndDate?.toString() ?: "",
-                        onValueChange = { recurrenceEndDate = LocalDate.parse(it) },
+                        value = endDate?.toString() ?: "",
+                        onValueChange = { endDate = LocalDate.parse(it) },
                         label = "Recurrence End Date (optional)",
                         placeholder = "Enter end date"
                     )
@@ -379,16 +388,24 @@ fun NewTaskForm(
                     horizontalArrangement = Arrangement.SpaceBetween,
                     modifier = Modifier.fillMaxWidth()
                 ) {
-                    // Cancel Button
-                    Button(onClick = { onStateChangeEvents.onDismissOrReset(clickedTask) }) {
+                    // Cancel button – outlined, neutral
+                    OutlinedButton(
+                        onClick = { onStateChangeEvents.onDismissOrReset(clickedTask) },
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.outlinedButtonColors(
+                            contentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        ),
+                        border = BorderStroke(1.dp, MaterialTheme.colorScheme.outline)
+                    ) {
                         Text("Cancel")
                     }
 
                     Button(
-                        enabled = isInputDataValid,
-
                         onClick = {
-                            Log.d(tag, "New Task Confirm clicked on AddTaskDialog")
+                            Log.d(TAG, "New Task Confirm clicked on AddTaskDialog")
 
                             coroutineScope.launch {
                                 val updatedFormData = initialFormData.copy(
@@ -404,18 +421,31 @@ fun NewTaskForm(
                                     startDate = selectedDate,
                                     isRecurring = isRecurring,
                                     recurrenceType = recurrenceType.takeIf { isRecurring }, // Set only if recurring
-                                    recurrenceInterval = recurrenceInterval.takeIf { isRecurring },
-                                    recurrenceEndDate = recurrenceEndDate.takeIf { isRecurring }
+                                    recurrenceFrequency = recurrenceFrequency.takeIf { isRecurring },
+                                    endDate = endDate.takeIf { isRecurring }
                                 )
                                 onDataOperationEvents.onNewTaskConfirmClick(
                                     updatedFormData
                                 )
                             }
-                        }
-                    ) { Text("Add") }
+                        },
+                        enabled = isInputDataValid,
+                        modifier = Modifier
+                            .weight(1f)
+                            .height(56.dp),
+                        shape = RoundedCornerShape(12.dp),
+                        colors = ButtonDefaults.buttonColors(
+                            containerColor = MaterialTheme.colorScheme.primary,
+                            contentColor = MaterialTheme.colorScheme.onPrimary,
+                            disabledContainerColor = MaterialTheme.colorScheme.surfaceVariant,
+                            disabledContentColor = MaterialTheme.colorScheme.onSurfaceVariant
+                        )
+
+                    ) {
+                        Text("Add")
+                    }
                 }
             }
         }
-
     }
 }

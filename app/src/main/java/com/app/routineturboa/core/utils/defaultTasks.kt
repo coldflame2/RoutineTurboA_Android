@@ -1,7 +1,7 @@
 package com.app.routineturboa.core.utils
 
 import com.app.routineturboa.data.room.entities.TaskEntity
-import com.app.routineturboa.core.dbutils.Converters.uiStringToTime
+import com.app.routineturboa.core.dbutils.RoutineTurboTypeConverters.uiStringToTime
 import com.app.routineturboa.core.dbutils.TaskTypes
 import java.time.LocalDate
 
@@ -19,6 +19,7 @@ fun getBasicTasksList(
             reminder = uiStringToTime("06:00:01 AM"),
             type = TaskTypes.BASICS,
             startDate = selectedDate,
+            endDate = selectedDate,
             isRecurring = false,
         ),
 
@@ -32,6 +33,7 @@ fun getBasicTasksList(
             reminder = uiStringToTime("06:00:01 AM"),
             type = TaskTypes.QUICK,
             startDate = selectedDate,
+            endDate = selectedDate,
             isRecurring = false,
         ),
 
@@ -45,6 +47,7 @@ fun getBasicTasksList(
             reminder = uiStringToTime("06:02:01 AM"),
             type = TaskTypes.MAIN,
             startDate = selectedDate,
+            endDate = selectedDate,
             isRecurring = false,
         ),
 
@@ -58,6 +61,7 @@ fun getBasicTasksList(
             reminder = uiStringToTime("10:00:01 AM"),
             type = TaskTypes.MAIN,
             startDate = selectedDate,
+            endDate = selectedDate,
             isRecurring = false,
         ),
 
@@ -71,6 +75,7 @@ fun getBasicTasksList(
             reminder = uiStringToTime("10:30:01 AM"),
             type = TaskTypes.MAIN,
             startDate = selectedDate,
+            endDate = selectedDate,
             isRecurring = false,
         ),
 

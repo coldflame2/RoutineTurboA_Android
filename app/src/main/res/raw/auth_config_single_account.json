@@ -1,8 +1,8 @@
 {
   "client_id" : "39cf31a7-1440-4a2f-810c-815cbe26d733",
-  "authorization_user_agent" : "DEFAULT",
   "account_mode": "SINGLE",
-  "redirect_uri" : "msauth://com.app.routineturboa/auth",
+  "authorization_user_agent" : "DEFAULT",
+  "redirect_uri" : "msauth://com.app.routineturboa/jutIFXDeErqi%2Bi%2BKjilZC5DtWWA%3D",
   "authorities" : [
     {
       "type": "AAD",

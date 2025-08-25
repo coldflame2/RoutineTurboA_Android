@@ -26,7 +26,7 @@ import javax.inject.Inject
 
 @AndroidEntryPoint
 class MainActivity : ComponentActivity() {
-    private val tag = "MainActivity"
+    private val TAG = "src MainActivity"
 
     @Inject lateinit var appRepository: AppRepository
     @Inject lateinit var reminderManager: ReminderManager
@@ -35,7 +35,7 @@ class MainActivity : ComponentActivity() {
     @RequiresApi(Build.VERSION_CODES.S)
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        Log.d(tag, "MainActivity's onCreate...")
+        Log.d(TAG, "MainActivity's onCreate...")
 
         WindowCompat.setDecorFitsSystemWindows(window, true)
 
@@ -69,13 +69,13 @@ class MainActivity : ComponentActivity() {
     }
 
     private suspend fun handleBackPress() {
-        Log.d(tag, "handleBackPress...")
-        val uiState = tasksViewModel.uiState.value
+        Log.d(TAG, "handleBackPress...")
+        val uiState = tasksViewModel.appStates.value
 
-        if (uiState.uiScreen !is UiScreen.None) {
+        if (uiState.uiScreen !is UiScreen.Home) {
             tasksViewModel.setUiStateToDefault()
         } else {
-            Log.d(tag, "Back button clicked")
+            Log.d(TAG, "Back button clicked")
         }
     }
 }

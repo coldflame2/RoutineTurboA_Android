@@ -3,35 +3,40 @@
 |   |-- RoutineTurboApp.kt
 |   |-- core/
 |   |   |-- dbutils/
-|   |   |   |-- Converters.kt
+|   |   |   |-- AppDataMigrations.kt
 |   |   |   |-- DbConstants.kt
 |   |   |   |-- RecurrenceType.kt
+|   |   |   |-- RoutineTurboTypeConverters.kt
+|   |   |   |-- TaskTypes.kt
 |   |   |-- di/
 |   |   |   |-- AppModule.kt
 |   |   |-- models/
+|   |   |   |-- AppStates.kt
 |   |   |   |-- EventsHandler.kt
-|   |   |   |-- UiState.kt
 |   |   |-- utils/
+|   |   |   |-- ColorUtils.kt
 |   |   |   |-- defaultTasks.kt
 |   |   |   |-- demoTasks.kt
 |   |   |   |-- getTaskColor.kt
+|   |   |   |-- logBooleanStates.kt
 |   |   |   |-- NotificationPermissionHandler.kt
 |   |   |   |-- SineEasing.kt
-|   |   |   |-- TaskTypes.kt
 |   |-- data/
 |   |   |-- onedrive/
 |   |   |   |-- downloadFromOneDrive.kt
+|   |   |   |-- initialmsap
 |   |   |   |-- MsalApp.kt
 |   |   |   |-- OneDriveManager.kt
+|   |   |   |-- OneDriveTaskEntity.kt
 |   |   |-- repository/
 |   |   |   |-- AppRepository.kt
 |   |   |-- room/
 |   |   |   |-- AppDao.kt
 |   |   |   |-- AppData.kt
+|   |   |   |-- TaskCompletionHistory.kt
 |   |   |   |-- entities/
-|   |   |   |   |-- NonRecurringTaskEntity.kt
+|   |   |   |   |-- NonRecurringTaskDateEntity.kt
 |   |   |   |   |-- TaskCompletionEntity.kt
-|   |   |   |   |-- TaskCompletionHistory.kt
 |   |   |   |   |-- TaskEntity.kt
 |   |-- reminders/
 |   |   |-- NotificationHelper.kt
@@ -44,53 +49,52 @@
 |   |-- ui/
 |   |   |-- main/
 |   |   |   |-- MainScreen.kt
+|   |   |   |-- ParentContainerLayout.kt
 |   |   |-- models/
 |   |   |   |-- TaskFormData.kt
 |   |   |-- reusable/
 |   |   |   |-- animation/
 |   |   |   |   |-- AnimateVisibilityComponent.kt
-|   |   |   |   |-- CircularProgressIndicator.kt
+|   |   |   |   |-- LoadingSpinner.kt
 |   |   |   |   |-- SuccessIndicator.kt
-|   |   |   |-- dropdowns/
-|   |   |   |   |-- MainTasksListDropdown.kt
-|   |   |   |   |-- SelectRecurrenceTypeDropdown.kt
-|   |   |   |   |-- SelectTaskTypeDropdown.kt
-|   |   |   |-- fields/
-|   |   |   |   |-- CustomTextField.kt
-|   |   |   |   |-- QuickEditInputTextField.kt
 |   |   |   |-- others/
 |   |   |   |   |-- SignInAndSyncButtons.kt
 |   |   |   |   |-- SimpleToast.kt
 |   |   |   |   |-- TaskCardPlaceholder.kt
-|   |   |   |-- pickers/
-|   |   |   |   |-- CustomNumberPicker.kt
-|   |   |   |   |-- PickDateDialog.kt
-|   |   |   |   |-- TimePickerField.kt
 |   |   |-- scaffold/
 |   |   |   |-- AppBottomBar.kt
 |   |   |   |-- AppDrawer.kt
 |   |   |   |-- AppTopBar.kt
 |   |   |-- tasks/
-|   |   |   |-- ParentTaskItem.kt
 |   |   |   |-- childItems/
+|   |   |   |   |-- DetailedTimingsView.kt
 |   |   |   |   |-- HourColumn.kt
-|   |   |   |   |-- OptionalTaskTimings.kt
 |   |   |   |   |-- PrimaryTaskView.kt
 |   |   |   |   |-- QuickEditTask.kt
 |   |   |   |-- dialogs/
 |   |   |   |   |-- TaskCompletionDialog.kt
 |   |   |   |   |-- TaskDetailsDialog.kt
+|   |   |   |-- dropdowns/
+|   |   |   |   |-- AccountOptionsSheet.kt
+|   |   |   |   |-- MainTasksListDropdown.kt
+|   |   |   |   |-- SelectRecurrenceTypeDropdown.kt
+|   |   |   |   |-- SelectTaskTypeDropdown.kt
+|   |   |   |   |-- TaskOptionsMenu.kt
+|   |   |   |-- fields/
+|   |   |   |   |-- CustomTextField.kt
+|   |   |   |   |-- QuickEditInputTextField.kt
 |   |   |   |-- form/
-|   |   |   |   |-- FullEditDialog.kt
-|   |   |   |   |-- NewTaskCreationScreen.kt
-|   |   |   |-- menu/
-|   |   |   |   |-- OptionsMenu.kt
-|   |   |   |   |-- TaskOptionsDropdownMenu.kt
+|   |   |   |   |-- FullEditForm.kt
+|   |   |   |   |-- NewTaskForm.kt
+|   |   |   |-- pickers/
+|   |   |   |   |-- CustomNumberPicker.kt
+|   |   |   |   |-- PickDateDialog.kt
+|   |   |   |   |-- TimePickerField.kt
 |   |   |-- theme/
 |   |   |   |-- Color.kt
+|   |   |   |-- Dimens.kt
 |   |   |   |-- LocalCustomColors.kt
 |   |   |   |-- Theme.kt
 |   |   |   |-- Type.kt
-|   |-- utils/
 |   |-- viewmodel/
 |   |   |-- TasksViewModel.kt

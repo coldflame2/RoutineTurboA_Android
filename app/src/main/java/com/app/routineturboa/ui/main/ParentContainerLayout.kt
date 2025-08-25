@@ -14,18 +14,12 @@ import androidx.compose.foundation.layout.absoluteOffset
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
-import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.size
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.wrapContentHeight
 import androidx.compose.foundation.lazy.LazyListState
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Bolt
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -47,21 +41,18 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.compose.ui.zIndex
-import com.app.routineturboa.core.dbutils.Converters.timeToUiString
+import com.app.routineturboa.core.dbutils.RoutineTurboTypeConverters.timeToUiString
 import com.app.routineturboa.core.dbutils.TaskTypes
 import com.app.routineturboa.core.dbutils.TaskTypes.utilsGetColor
 import com.app.routineturboa.core.models.DataOperationEvents
 import com.app.routineturboa.core.models.StateChangeEvents
 import com.app.routineturboa.core.models.UiScreen
-import com.app.routineturboa.core.models.UiState
+import com.app.routineturboa.core.models.AppStates
 import com.app.routineturboa.data.room.entities.TaskEntity
-import com.app.routineturboa.ui.reusable.animation.FullEditingAnimation
 import com.app.routineturboa.ui.reusable.animation.PrimaryTaskViewAnimation
-import com.app.routineturboa.ui.tasks.childItems.HourColumn
 import com.app.routineturboa.ui.tasks.childItems.InLineQuickEdit
 import com.app.routineturboa.ui.tasks.childItems.PrimaryTaskView
 import com.app.routineturboa.ui.tasks.dialogs.TaskDetailsDialog
-import com.app.routineturboa.ui.tasks.form.FullEditForm
 import com.app.routineturboa.ui.theme.LocalCustomColors
 import com.app.routineturboa.ui.theme.TaskContainerLayout
 import kotlinx.coroutines.launch
@@ -73,37 +64,37 @@ fun ParentContainerLayout(
     task: TaskEntity,
     indexInList: Int,
     lazyListState: LazyListState,
-    uiState: UiState,
+    appStates: AppStates,
     onStateChangeEvents: StateChangeEvents,
     onDataOperationEvents: DataOperationEvents,
 ) {
-    val tag = "ParentContainerLayout"
+    val TAG = "src ParentContainerLayout"
     val coroutineScope = rememberCoroutineScope()
 
     // region: booleanStates (clicked, quickEdit, fullEdit, showDetails, longPressMenu)
-    val isThisTaskClicked =  (uiState.taskContext.clickedTask?.id == task.id)
+    val isThisTaskClicked =  (appStates.taskInInteraction.clickedTask?.id == task.id)
 
     val isThisTaskQuickEditing =
-        (uiState.uiScreen is UiScreen.QuickEditOverlay) &&
-                (uiState.taskContext.inEditTask?.id == task.id)
+        (appStates.uiScreen is UiScreen.QuickEditOverlay) &&
+                (appStates.taskInInteraction.inEditTask?.id == task.id)
 
     val isThisTaskFullEditing =
-        (uiState.uiScreen is UiScreen.FullEditing) &&
-                (uiState.taskContext.inEditTask?.id == task.id)
+        (appStates.uiScreen is UiScreen.FullEditing) &&
+                (appStates.taskInInteraction.inEditTask?.id == task.id)
 
     val isAnotherTaskEditing =
-        (uiState.uiScreen is UiScreen.QuickEditOverlay) &&
-                (uiState.taskContext.inEditTask?.id != task.id)
+        (appStates.uiScreen is UiScreen.QuickEditOverlay) &&
+                (appStates.taskInInteraction.inEditTask?.id != task.id)
 
     val isThisTaskShowDetails =
-        (uiState.uiScreen is UiScreen.DetailsView) &&
-                (uiState.taskContext.showingDetailsTask?.id == task.id)
+        (appStates.uiScreen is UiScreen.DetailsView) &&
+                (appStates.taskInInteraction.showingDetailsTask?.id == task.id)
 
-    val isThisLatestTask = uiState.taskContext.latestTasks.contains(task)
+    val isThisLatestTask = appStates.taskInInteraction.latestTasks.contains(task)
 
     val isThisTaskLongPressMenu =
-        (uiState.uiScreen is UiScreen.LongPressMenu) &&
-                (uiState.taskContext.longPressMenuTask?.id == task.id)
+        (appStates.uiScreen is UiScreen.LongPressMenu) &&
+                (appStates.taskInInteraction.longPressMenuTask?.id == task.id)
 
     val isTaskWithinCurrentTimeRange = remember { mutableStateOf(false) }
 
@@ -214,7 +205,7 @@ fun ParentContainerLayout(
             task.endTime?.let { end ->
                 val isWithinRange = start <= currentTime && currentTime < end
                 if (isWithinRange) {
-                    Log.d(tag, "LaunchedEffect: Task (${task.name}) is within current time range")
+                    Log.d(TAG, "LaunchedEffect: Task (${task.name}) is within current time range")
                 }
                 isWithinRange
             }
@@ -305,15 +296,7 @@ fun ParentContainerLayout(
                         )
                     }
 
-                    // Full Editing
-                    FullEditingAnimation(visible = isThisTaskFullEditing) {
-                        FullEditForm(
-                            taskInEdit = task,
-                            onStateChangeEvents = onStateChangeEvents,
-                            onDataOperationEvents = onDataOperationEvents,
-                            taskOperationState = uiState.taskOperationState,
-                        )
-                    }
+
 
                     // Quick Editing
                     AnimatedVisibility(visible = isThisTaskQuickEditing) {

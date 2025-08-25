@@ -32,7 +32,7 @@ import kotlin.coroutines.suspendCoroutine
 
 
 class MsalApp(context: Context) {
-    var tag = "MsalAuthManager"
+    var TAG = "MsalAuthManager"
 
     private val _isInitialized = MutableStateFlow(false)
     val isInitialized: StateFlow<Boolean> get() = _isInitialized
@@ -42,23 +42,23 @@ class MsalApp(context: Context) {
     var currentAccount: IAccount? = null
 
     init {
-        Log.d(tag, "init: Creating Msal Application.")
+        Log.d(TAG, "init: Creating Msal Application.")
         createMsalApplication()
     }
 
     suspend fun initialize() {
-        Log.d(tag, "MsalAuthManager initialize function...")
+        Log.d(TAG, "MsalAuthManager initialize function...")
 
         withContext(Dispatchers.IO) {
             try {
                 currentAccount = getCurrentAccountSuspend()
                 if (currentAccount != null) {
-                    Log.d(tag, "MsalAuthManager: User is already logged in: ${currentAccount?.username}")
+                    Log.d(TAG, "MsalAuthManager: User is already logged in: ${currentAccount?.username}")
                 } else {
-                    Log.d(tag, "MsalAuthManager: No user is logged in.")
+                    Log.d(TAG, "MsalAuthManager: No user is logged in.")
                 }
             } catch (e: Exception) {
-                Log.e(tag, "MsalAuthManager: Error getting current account", e)
+                Log.e(TAG, "MsalAuthManager: Error getting current account", e)
             }
         }
 
@@ -67,11 +67,11 @@ class MsalApp(context: Context) {
 
 
     private fun onInitialized(callback: () -> Unit) {
-        Log.d(tag, "MsalAuthManager onInitialized")
+        Log.d(TAG, "MsalAuthManager onInitialized")
     }
 
     private fun createMsalApplication() {
-        Log.d(tag, "Creating MSAL single account application")
+        Log.d(TAG, "Creating MSAL single account application")
 
         // Run MSAL client creation on a background thread
         CoroutineScope(Dispatchers.IO).launch {
@@ -88,17 +88,17 @@ class MsalApp(context: Context) {
      * This function provides a listener that handles the success or failure of the MSAL client creation.
      */
     private fun getMsalClientListener(): IPublicClientApplication.ISingleAccountApplicationCreatedListener {
-        Log.d(tag, "Creating MSAL client listener")
+        Log.d(TAG, "Creating MSAL client listener")
 
         return object : IPublicClientApplication.ISingleAccountApplicationCreatedListener {
             override fun onCreated(msalApplication: ISingleAccountPublicClientApplication) {
-                Log.d(tag, "MSAL client created successfully")
+                Log.d(TAG, "MSAL client created successfully")
                 singleAccountApp = msalApplication
                 _isInitialized.value = true
             }
 
             override fun onError(exception: MsalException) {
-                Log.e(tag, "MSAL client creation error: ${exception.message}")
+                Log.e(TAG, "MSAL client creation error: ${exception.message}")
             }
         }
     }
@@ -108,22 +108,22 @@ class MsalApp(context: Context) {
      */
     // Keep only the suspend function to get the current account
     suspend fun getCurrentAccountSuspend(): IAccount? = suspendCancellableCoroutine { continuation ->
-        Log.d(tag, "Getting current account using suspend function.")
+        Log.d(TAG, "Getting current account using suspend function.")
 
         singleAccountApp?.getCurrentAccountAsync(
             object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
                 override fun onAccountLoaded(activeAccount: IAccount?) {
-                    Log.d(tag, "Current account loaded: ${activeAccount?.username}")
+                    Log.d(TAG, "Current account loaded: ${activeAccount?.username}")
                     continuation.resume(activeAccount)
                 }
 
                 override fun onAccountChanged(priorAccount: IAccount?, currentAccount: IAccount?) {
-                    Log.d(tag, "Account changed: ${currentAccount?.username}")
+                    Log.d(TAG, "Account changed: ${currentAccount?.username}")
                     continuation.resume(currentAccount)
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Error getting current account", exception)
+                    Log.e(TAG, "Error getting current account", exception)
                     continuation.resumeWithException(exception)
                 }
             }
@@ -135,23 +135,23 @@ class MsalApp(context: Context) {
             object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
                 override fun onAccountLoaded(activeAccount: IAccount?) {
                     if (activeAccount != null) {
-                        Log.d(tag, "User is logged in: ${activeAccount.username}")
+                        Log.d(TAG, "User is logged in: ${activeAccount.username}")
                         currentAccount = activeAccount
                         callback?.invoke(activeAccount)
                     } else {
-                        Log.d(tag, "No user is logged in.")
+                        Log.d(TAG, "No user is logged in.")
                         callback?.invoke(null)
                     }
                 }
 
                 override fun onAccountChanged(priorAccount: IAccount?, currentAccount: IAccount?) {
-                    Log.d(tag, "Account changed.")
+                    Log.d(TAG, "Account changed.")
                     this@MsalApp.currentAccount = currentAccount
                     callback?.invoke(currentAccount)
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Error getting current account", exception)
+                    Log.e(TAG, "Error getting current account", exception)
                     callback?.invoke(null)
                 }
             }
@@ -159,26 +159,26 @@ class MsalApp(context: Context) {
     }
 
     private fun checkCurrentAccount() {
-        Log.d(tag, "Checking current account...")
+        Log.d(TAG, "Checking current account...")
 
         singleAccountApp?.getCurrentAccountAsync(
             object : ISingleAccountPublicClientApplication.CurrentAccountCallback {
                 override fun onAccountLoaded(activeAccount: IAccount?) {
                     if (activeAccount != null) {
-                        Log.d(tag, "Current Account Found: ${activeAccount.username}")
+                        Log.d(TAG, "Current Account Found: ${activeAccount.username}")
                         currentAccount = activeAccount
                     } else {
-                        Log.d(tag, "No account is signed in.")
+                        Log.d(TAG, "No account is signed in.")
                     }
                 }
 
                 override fun onAccountChanged(priorAccount: IAccount?, currentAccount: IAccount?) {
-                    Log.e(tag, "Account changed: ${currentAccount?.username}")
+                    Log.e(TAG, "Account changed: ${currentAccount?.username}")
                     this@MsalApp.currentAccount = currentAccount
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Error loading current account: ${exception.message}")
+                    Log.e(TAG, "Error loading current account: ${exception.message}")
                 }
             }
         )
@@ -192,17 +192,17 @@ class MsalApp(context: Context) {
                     .withScopes(listOf("User.Read", "Files.Read"))
                     .withCallback(object : AuthenticationCallback {
                         override fun onSuccess(result: IAuthenticationResult) {
-                            Log.d(tag, "Interactive login successful")
+                            Log.d(TAG, "Interactive login successful")
                             continuation.resume(result)
                         }
 
                         override fun onError(exception: MsalException) {
-                            Log.e(tag, "Interactive login error: ${exception.message}")
+                            Log.e(TAG, "Interactive login error: ${exception.message}")
                             continuation.resumeWithException(exception)
                         }
 
                         override fun onCancel() {
-                            Log.d(tag, "Interactive login canceled")
+                            Log.d(TAG, "Interactive login canceled")
                             continuation.resumeWithException(Exception("Login canceled"))
                         }
                     })
@@ -220,18 +220,18 @@ class MsalApp(context: Context) {
                     .fromAuthority(account.authority)
                     .withCallback(object : AuthenticationCallback {
                         override fun onSuccess(result: IAuthenticationResult) {
-                            Log.d(tag, "Silent token acquisition successful")
+                            Log.d(TAG, "Silent token acquisition successful")
                             continuation.resume(result)
                         }
 
                         override fun onError(exception: MsalException) {
-                            Log.e(tag, "Silent token acquisition error, falling back to interactive login: ${exception.message}")
+                            Log.e(TAG, "Silent token acquisition error, falling back to interactive login: ${exception.message}")
                             // If silent token acquisition fails, attempt interactive login
                             signInAttempt()
                         }
 
                         override fun onCancel() {
-                            Log.e(tag, "Silent token acquisition canceled")
+                            Log.e(TAG, "Silent token acquisition canceled")
                             continuation.resumeWithException(Exception("Silent token acquisition canceled"))
                         }
                     })
@@ -248,12 +248,12 @@ class MsalApp(context: Context) {
     fun signOut(onComplete: () -> Unit) {
         singleAccountApp?.signOut(object : ISingleAccountPublicClientApplication.SignOutCallback {
             override fun onSignOut() {
-                Log.d(tag, "Signed out successfully")
+                Log.d(TAG, "Signed out successfully")
                 onComplete()
             }
 
             override fun onError(exception: MsalException) {
-                Log.e(tag, "Sign out error: ${exception.message}")
+                Log.e(TAG, "Sign out error: ${exception.message}")
                 onComplete()
             }
         })
@@ -274,7 +274,7 @@ class MsalApp(context: Context) {
      * @return The access token, or null if an error occurs.
      */
     suspend fun acquireTokenSilently(account: IAccount): String? = suspendCoroutine { continuation ->
-        Log.d(tag, "acquiring tokens silently...")
+        Log.d(TAG, "acquiring tokens silently...")
         val parameters = AcquireTokenSilentParameters.Builder()
             .forAccount(account)
             .fromAuthority(account.authority)
@@ -285,12 +285,12 @@ class MsalApp(context: Context) {
                 }
 
                 override fun onError(exception: MsalException) {
-                    Log.e(tag, "Error acquiring token silently $exception. LocalAccountID: $account")
+                    Log.e(TAG, "Error acquiring token silently $exception. LocalAccountID: $account")
                     continuation.resumeWithException(exception)
                 }
 
                 override fun onCancel() {
-                    Log.e(tag, "Token acquisition cancelled")
+                    Log.e(TAG, "Token acquisition cancelled")
                     continuation.resumeWithException(Exception("Token acquisition cancelled"))
                 }
             })
@@ -310,7 +310,7 @@ class MsalApp(context: Context) {
     }
 
     suspend fun getProfileImageUrl(): String? {
-        Log.d(tag, "Getting profile image URL...")
+        Log.d(TAG, "Getting profile image URL...")
         val account = currentAccount ?: return null
 
         return withContext(Dispatchers.IO) {
@@ -327,16 +327,16 @@ class MsalApp(context: Context) {
                     val byteArray = response.body?.bytes()
                     byteArray?.let {
                         val localProfileImagePath = saveImageToFile(it)
-                        Log.d(tag, "Local profile image path: $localProfileImagePath")
+                        Log.d(TAG, "Local profile image path: $localProfileImagePath")
                         localProfileImagePath  // this is the value that the function returns
                     }
                 } else {
-                    Log.e(tag, "Failed to fetch profile image, response code: ${response.code}")
+                    Log.e(TAG, "Failed to fetch profile image, response code: ${response.code}")
                     null
                 }
 
             } catch (e: Exception) {
-                Log.e(tag, "Error fetching profile image: ${e.message}")
+                Log.e(TAG, "Error fetching profile image: ${e.message}")
                 e.printStackTrace()
                 null
             }

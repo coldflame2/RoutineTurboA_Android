@@ -21,7 +21,8 @@ import coil.compose.AsyncImage
 import com.app.routineturboa.core.models.UiScreen
 import com.app.routineturboa.core.models.DataOperationEvents
 import com.app.routineturboa.core.models.StateChangeEvents
-import com.app.routineturboa.core.models.UiState
+import com.app.routineturboa.core.models.AppStates
+import com.app.routineturboa.core.models.SignInStatus
 import com.app.routineturboa.ui.tasks.dropdowns.AccountOptionsSheet
 import kotlinx.coroutines.launch
 import java.time.LocalDate
@@ -33,26 +34,27 @@ import java.util.Locale
 fun AppTopBar(
     drawerState: DrawerState,
     selectedDate: LocalDate?,
-    uiState: UiState,
+    appStates: AppStates,
     onStateEvents: StateChangeEvents,
     onDataEvents: DataOperationEvents,
 ) {
+    val TAG = "src AppTopBar"
     val coroutineScope = rememberCoroutineScope()
 
     // Formatting the current date for display in the TopAppBar title
     val dateFormatter = DateTimeFormatter.ofPattern("d MMMM", Locale.getDefault())
     val currentDate = selectedDate?.format(dateFormatter) ?: "{Set Date}"
 
-    val isEditingOrAddingNew = uiState.uiScreen is UiScreen.FullEditing ||
-            uiState.uiScreen is UiScreen.QuickEditOverlay ||
-            uiState.uiScreen is UiScreen.AddingNew
+    val isEditingOrAddingNew = appStates.uiScreen is UiScreen.FullEditing ||
+            appStates.uiScreen is UiScreen.QuickEditOverlay ||
+            appStates.uiScreen is UiScreen.AddingNew
 
-    Log.d("AppTopBar", "uiState.uiScreen is ${uiState.uiScreen}")
+    Log.d(TAG, "uiState.uiScreen is ${appStates.uiScreen}")
 
     val titleText = if (isEditingOrAddingNew) "Enter the task details" else currentDate
 
     val navigationIconClickAction: () -> Unit = if (isEditingOrAddingNew) {
-        { onStateEvents.onDismissOrReset(uiState.taskContext.clickedTask) }
+        { onStateEvents.onDismissOrReset(appStates.taskInInteraction.clickedTask) }
     } else {
         { coroutineScope.launch { drawerState.open() } }
     }
@@ -69,7 +71,7 @@ fun AppTopBar(
     else
         "Open Drawer"
 
-    val msalAuthState = uiState.msalAuthState
+    val msalAuthState = appStates.msalAuthState
     val profileImageUrl = msalAuthState.profileImageUrl
     val signInStatus = msalAuthState.signInStatus
 
@@ -134,9 +136,10 @@ fun AppTopBar(
                     } else {
                         // Fallback to person icon if no profile image
                         Icon(
-                            imageVector = if (msalAuthState.isSignedIn) Icons.Default.Person else Icons.Outlined.Person,
+                            imageVector = if (msalAuthState.signInStatus == SignInStatus.SignedIn)
+                                Icons.Default.Person else Icons.Outlined.Person,
                             contentDescription = "Account Options",
-                            tint = if (msalAuthState.isSignedIn) {
+                            tint = if (msalAuthState.signInStatus == SignInStatus.SignedIn) {
                                 MaterialTheme.colorScheme.primary
                             } else {
                                 MaterialTheme.colorScheme.error
@@ -152,7 +155,7 @@ fun AppTopBar(
     // Display the account menu
     if (showAccountSheet) {
         AccountOptionsSheet(
-            uiState = uiState,
+            appStates = appStates,
             onSignOutClick = { onDataEvents.onSignOutClick(it) },
             onSyncClick = { onDataEvents.onSyncClick(it) },
             onDismiss = { showAccountSheet = false }

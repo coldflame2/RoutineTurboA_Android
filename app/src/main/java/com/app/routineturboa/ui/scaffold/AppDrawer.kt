@@ -52,7 +52,7 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.unit.dp
 import com.app.routineturboa.R
 import com.app.routineturboa.core.models.DataOperationEvents
-import com.app.routineturboa.core.models.UiState
+import com.app.routineturboa.core.models.AppStates
 import com.app.routineturboa.data.room.entities.TaskEntity
 import com.app.routineturboa.reminders.ReminderManager
 import com.app.routineturboa.ui.reusable.others.SignInAndSyncButtons
@@ -73,9 +73,9 @@ fun AppDrawer(
     onShowCompletedTasks: () -> Unit,
     clickedTask: TaskEntity?,
     selectedDate: LocalDate,
-    uiState: UiState
+    appStates: AppStates
 ) {
-    val tag = "MainDrawer"
+    val TAG = "src MainDrawer"
     val context = LocalContext.current
     val appName = context.getString(R.string.app_name)
     val coroutineScope = rememberCoroutineScope()
@@ -142,7 +142,7 @@ fun AppDrawer(
             }
 
             SignInAndSyncButtons(
-                uiState = uiState,
+                appStates = appStates,
                 onSignInClick = onDataOperationEvents.onSignInClick,
                 onSyncClick = onDataOperationEvents.onSyncClick,
                 onSignOutClick = onDataOperationEvents.onSignOutClick
@@ -157,10 +157,8 @@ fun AppDrawer(
                 val clickedTaskId = clickedTask?.id
                 if (clickedTaskId != null) {
                     coroutineScope.launch {
-                        val clickedTaskName = tasksViewModel.getTaskName(clickedTaskId)
-                        if (clickedTaskName != null) {
-                            reminderManager.manuallyTriggerReminder(clickedTaskId, clickedTaskName)
-                        }
+                        val clickedTaskName = clickedTask.name
+                        reminderManager.manuallyTriggerReminder(clickedTaskId, clickedTaskName)
                     }
                 }
 
@@ -174,27 +172,26 @@ fun AppDrawer(
                 context
             )
 
-            DrawerItemTemplate("Insert Basic Tasks", Icons.Default.AddTask, drawerState) {
+            DrawerItemTemplate("Quick Day Setup", Icons.Default.AddTask, drawerState) {
                 coroutineScope.launch {
-                    tasksViewModel.insertBasicTasks()
-
+                    tasksViewModel.onQuickDaySetupClicked()
                 }
             }
 
-            DrawerItemTemplate("Insert Sample Tasks", Icons.Default.Add, drawerState) {
+            DrawerItemTemplate("Insert Sample Routine", Icons.Default.Add, drawerState) {
                 coroutineScope.launch {
-                    tasksViewModel.insertSampleTasks()
+                    tasksViewModel.onInsertSampleRoutineClicked()
                 }
             }
 
             DrawerItemTemplate("Delete All", Icons.Default.Settings, drawerState) {
                 coroutineScope.launch {
-                    tasksViewModel.deleteAllTasks()
+                    tasksViewModel.onDeleteAllClicked()
                 }
             }
 
             DrawerItemTemplate("Show Completed Tasks", Icons.Default.ChecklistRtl, drawerState) {
-                Log.d(tag, "Show Completed Tasks clicked on drawer...")
+                Log.d(TAG, "Show Completed Tasks clicked on drawer...")
                 coroutineScope.launch {
                     tasksViewModel.loadTaskCompletions()
                     onShowCompletedTasks()
@@ -207,8 +204,8 @@ fun AppDrawer(
                 drawerState = drawerState
             ) {
                 coroutineScope.launch {
-                    val tasks = tasksViewModel.logAllTasks()
-                    Log.d(tag, "$tasks")
+                    val tasks = tasksViewModel.onLogTasksClicked()
+                    Log.d(TAG, "$tasks")
                 }
             }
         }

@@ -5,7 +5,7 @@ import androidx.room.ForeignKey
 import androidx.room.PrimaryKey
 import androidx.room.TypeConverters
 import com.app.routineturboa.core.dbutils.DbConstants
-import com.app.routineturboa.core.dbutils.Converters
+import com.app.routineturboa.core.dbutils.RoutineTurboTypeConverters
 import java.time.LocalDate
 
 // Only for non-recurring tasks
@@ -17,8 +17,8 @@ import java.time.LocalDate
         childColumns = ["taskId"],
         onDelete = ForeignKey.CASCADE)]
 )
-@TypeConverters(Converters::class)
-data class NonRecurringTaskEntity(
+@TypeConverters(RoutineTurboTypeConverters::class)
+data class NonRecurringTaskDateEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0, // Default value set for auto-increment
     val taskId: Int, // Foreign key to TaskEntity
     val taskDate: LocalDate, // The specific date for this task

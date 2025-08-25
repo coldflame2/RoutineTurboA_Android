@@ -41,6 +41,7 @@ fun CustomTextField(
     val backgroundColor = MaterialTheme.colorScheme.surfaceTint
     val textColor = MaterialTheme.colorScheme.onSurfaceVariant
     val textStyle = TextStyle(color = textColor, fontSize = 12.sp)
+    val displayValue = value.orEmpty()        // ← critical: no "null"
 
 
     if (label != null) {

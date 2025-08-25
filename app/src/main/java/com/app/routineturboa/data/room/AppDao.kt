@@ -10,24 +10,30 @@ import androidx.room.Query
 import androidx.room.Transaction
 import androidx.room.Update
 import com.app.routineturboa.core.dbutils.DbConstants
-import com.app.routineturboa.data.room.entities.NonRecurringTaskEntity
+import com.app.routineturboa.data.room.entities.NonRecurringTaskDateEntity
 import com.app.routineturboa.data.room.entities.TaskCompletionEntity
-import com.app.routineturboa.data.room.entities.TaskCompletionHistory
 import com.app.routineturboa.data.room.entities.TaskEntity
 import com.app.routineturboa.core.dbutils.TaskTypes
 import kotlinx.coroutines.flow.Flow
 import java.time.LocalDate
 
-const val tag = "AppDao"
+const val TAG = "src AppDao"
 
 @Dao
 interface AppDao {
+
+    @Insert(onConflict = OnConflictStrategy.REPLACE)
+    suspend fun upsertTasks(tasks: List<TaskEntity>)
 
     @Query("SELECT * FROM ${DbConstants.TASKS_TABLE} ORDER BY position ASC")
     fun getAllTasks(): Flow<List<TaskEntity>>
 
     @Query("SELECT * FROM ${DbConstants.TASKS_TABLE} ORDER BY position ASC")
     fun getAllTasksList(): List<TaskEntity>
+
+    @Query("SELECT taskId FROM ${DbConstants.TASK_DATES_TABLE} WHERE taskDate = :date")
+    suspend fun getNonRecTaskIdsForDate(date: LocalDate): List<Int>
+
 
     // Get all tasks with type Main
     @Query("SELECT * FROM ${DbConstants.TASKS_TABLE} WHERE type = :mainType")
@@ -63,25 +69,25 @@ interface AppDao {
 
     @Transaction
     suspend fun safeInsertTask(task: TaskEntity): Long {
-        Log.d(tag, "Inserting new task: ${task.name}")
+        Log.d(TAG, "Inserting new task: ${task.name}")
         return try {
             // Insert the task entity
             val taskId = insertTask(task)
-            Log.d(tag, "Task inserted. New Task Id=$taskId and position:${task.position}")
+            Log.d(TAG, "Task inserted. New Task Id=$taskId and position:${task.position}")
 
             // If the task is non-recurring, insert it into TaskDatesEntity
             if (task.isRecurring != true) {
-                val nonRecurringTaskEntity = NonRecurringTaskEntity(
+                val nonRecurringTaskDateEntity = NonRecurringTaskDateEntity(
                     taskId = taskId.toInt(),
                     taskDate = task.startDate ?: LocalDate.now(),
                 )
-                insertInNonRecurringTaskEntity(nonRecurringTaskEntity)
-                Log.d(tag, "Inserted non-recurring task for date: ${nonRecurringTaskEntity.taskDate}")
+                insertInNonRecurringTaskEntity(nonRecurringTaskDateEntity)
+                Log.d(TAG, "Inserted non-recurring task for date: ${nonRecurringTaskDateEntity.taskDate}")
             }
 
             taskId
         } catch (e: SQLiteConstraintException) {
-            Log.e(tag, "Task insertion failed: ${e.message}")
+            Log.e(TAG, "Task insertion failed: ${e.message}")
             -1L  // Return -1 to indicate failure
         }
     }
@@ -93,7 +99,7 @@ interface AppDao {
     suspend fun updateTask(task: TaskEntity)
 
     @Insert(onConflict = OnConflictStrategy.ABORT)
-    suspend fun insertInNonRecurringTaskEntity(nonRecurringTaskEntity: NonRecurringTaskEntity)
+    suspend fun insertInNonRecurringTaskEntity(nonRecurringTaskDateEntity: NonRecurringTaskDateEntity)
 
     @Delete
     suspend fun deleteTask(task: TaskEntity)

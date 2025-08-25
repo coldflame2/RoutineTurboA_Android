@@ -1,7 +1,7 @@
 package com.app.routineturboa.core.utils
 
 import com.app.routineturboa.data.room.entities.TaskEntity
-import com.app.routineturboa.core.dbutils.Converters.uiStringToTime
+import com.app.routineturboa.core.dbutils.RoutineTurboTypeConverters.uiStringToTime
 import com.app.routineturboa.core.dbutils.RecurrenceType
 import com.app.routineturboa.core.dbutils.TaskTypes
 import java.time.Duration
@@ -24,8 +24,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 2,
@@ -39,8 +39,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 3,
@@ -54,8 +54,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 4,
@@ -69,8 +69,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 5,
@@ -84,8 +84,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 6,
@@ -99,8 +99,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 7,
@@ -114,8 +114,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 8,
@@ -129,8 +129,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 9,
@@ -144,8 +144,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 10,
@@ -159,8 +159,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 11,
@@ -174,8 +174,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 12,
@@ -189,8 +189,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 13,
@@ -204,8 +204,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 14,
@@ -219,8 +219,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 15,
@@ -234,8 +234,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 16,
@@ -249,8 +249,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 17,
@@ -264,8 +264,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 18,
@@ -279,8 +279,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 19,
@@ -294,8 +294,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 20,
@@ -309,8 +309,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 21,
@@ -324,8 +324,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 22,
@@ -339,12 +339,12 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         ),
         TaskEntity(
             position = 23,
-            name = "Special for Today",
+            name = "NonRecurring for Today",
             notes = "",
             duration = 15,
             startTime = uiStringToTime("10:30:01 PM"),
@@ -352,6 +352,7 @@ fun getSampleTasksList(
             reminder = uiStringToTime("10:30 PM"),
             type = TaskTypes.BASICS,
             startDate = selectedDate,
+            endDate = selectedDate,
             isRecurring = false
         ),
         TaskEntity(
@@ -369,8 +370,8 @@ fun getSampleTasksList(
             startDate = selectedDate,
             isRecurring = true,
             recurrenceType = RecurrenceType.DAILY,
-            recurrenceInterval = 1,
-            recurrenceEndDate = selectedDate.plusDays(365)
+            recurrenceFrequency = 1,
+            endDate = selectedDate.plusDays(365)
         )
 
     )

@@ -6,10 +6,15 @@ import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.slideInHorizontally
 import androidx.compose.animation.slideOutHorizontally
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
-
+/**
+ * TasksLazyColumnAnimation composable animates the appearance and disappearance of
+ * TasksLazyColumn.
+ */
 @Composable
 fun TasksLazyColumnAnimation(
     modifier: Modifier = Modifier,
@@ -31,6 +36,8 @@ fun TasksLazyColumnAnimation(
         content()
     }
 }
+
+
 
 
 @Composable
@@ -55,6 +62,10 @@ fun NewTaskScreenAnimation(
     }
 }
 
+/**
+ * FullEditingAnimation composable animates the appearance and disappearance of
+ * its content.
+ */
 @Composable
 fun FullEditingAnimation(
     modifier: Modifier = Modifier,

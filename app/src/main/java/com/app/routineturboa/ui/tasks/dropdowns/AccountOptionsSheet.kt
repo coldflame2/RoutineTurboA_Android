@@ -23,12 +23,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
-import com.app.routineturboa.core.models.UiState
+import com.app.routineturboa.core.models.AppStates
+import com.app.routineturboa.core.models.SignInStatus
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun AccountOptionsSheet(
-    uiState: UiState,
+    appStates: AppStates,
     onSyncClick: (Context) -> Unit,
     onSignOutClick: (Activity) -> Unit,
     onDismiss: () -> Unit
@@ -63,7 +64,7 @@ fun AccountOptionsSheet(
 
                 Divider()
 
-                if (uiState.msalAuthState.isSignedIn) {
+                if (appStates.msalAuthState.signInStatus == SignInStatus.SignedIn) {
                     ListItem(
                         headlineContent = { Text("Sync Tasks") },
                         leadingContent = {

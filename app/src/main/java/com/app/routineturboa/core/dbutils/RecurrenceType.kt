@@ -3,7 +3,9 @@ package com.app.routineturboa.core.dbutils
 enum class RecurrenceType {
     DAILY,
     WEEKLY,
+    BIWEEKLY,
     MONTHLY,
+    QUARTERLY,
     YEARLY,
-    CUSTOM // Optional, if you want to support custom recurrence rules
+    CUSTOM // Optional, to support custom recurrence rules
 }

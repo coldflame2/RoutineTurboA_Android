@@ -19,25 +19,23 @@ import com.app.routineturboa.reminders.receivers.TaskCompletionReceiver
 class NotificationHelper(private val context: Context) {
 
     companion object {
-        private const val TAG = "NotificationHelper"
+        private const val TAG = "src NotificationHelper"
         const val CHANNEL_ID = "task_reminders_channel"
         const val CHANNEL_NAME = "Tasks Reminders"
         const val CHANNEL_DESCRIPTION = "Channel for tasks reminders"
         private const val SNOOZE_DURATION_MINUTES = 10
 
         fun createNotificationChannel(context: Context){
-            if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
-                val channelID = CHANNEL_ID
-                val channelName = CHANNEL_NAME
-                val channelDescription = CHANNEL_DESCRIPTION
-                val importance = NotificationManager.IMPORTANCE_HIGH
-                val channel = NotificationChannel(channelID, channelName, importance)
+            val channelID = CHANNEL_ID
+            val channelName = CHANNEL_NAME
+            val channelDescription = CHANNEL_DESCRIPTION
+            val importance = NotificationManager.IMPORTANCE_HIGH
+            val channel = NotificationChannel(channelID, channelName, importance)
 
-                val notificationManager: NotificationManager =
-                    context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
-                notificationManager.createNotificationChannel(channel)
+            val notificationManager: NotificationManager =
+                context.getSystemService(Context.NOTIFICATION_SERVICE) as NotificationManager
+            notificationManager.createNotificationChannel(channel)
 
-            }
         }
     }
 

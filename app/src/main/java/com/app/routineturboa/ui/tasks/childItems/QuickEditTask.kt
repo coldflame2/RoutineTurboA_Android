@@ -17,7 +17,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.app.routineturboa.data.room.entities.TaskEntity
 import com.app.routineturboa.ui.models.TaskFormData
-import com.app.routineturboa.core.dbutils.Converters.timeToString
+import com.app.routineturboa.core.dbutils.RoutineTurboTypeConverters.timeToString
 import com.app.routineturboa.ui.tasks.fields.QuickEditInputTextField
 import com.app.routineturboa.ui.theme.LocalCustomColors
 
@@ -30,7 +30,7 @@ fun InLineQuickEdit(
     onUpdateTaskConfirmClick: (TaskFormData) -> Unit,
     onCancelClick: () -> Unit,
 ) {
-    val tag = "QuickEditScreen"
+    val TAG = "src QuickEditScreen"
     val context = LocalContext.current
 
     val customColors = LocalCustomColors.current
@@ -44,7 +44,7 @@ fun InLineQuickEdit(
     fun onSave() {
         try {
             val newDuration = durationString.toLong()
-            val newEndTime = task.startTime?.plusMinutes(newDuration.toLong())
+            val newEndTime = task.startTime.plusMinutes(newDuration.toLong())
 
             val updatedTaskFormData = TaskFormData(
                 id = task.id,
@@ -58,16 +58,16 @@ fun InLineQuickEdit(
                 reminder = task.reminder,
                 linkedMainIfHelper = task.linkedMainIfHelper,
                 startDate = task.startDate,
-                isRecurring = task.isRecurring ?: false,
+                isRecurring = task.isRecurring,
                 recurrenceType = task.recurrenceType,
-                recurrenceInterval = task.recurrenceInterval,
-                recurrenceEndDate = task.recurrenceEndDate
+                recurrenceFrequency = task.recurrenceFrequency,
+                endDate = task.endDate
             )
             onUpdateTaskConfirmClick(updatedTaskFormData)
         }
 
         catch (e: Exception) {
-            Log.e(tag, "Error: $e")
+            Log.e(TAG, "Error: $e")
             Toast.makeText(
                 context,
                 "Error saving task values: ${e.message}",

@@ -15,6 +15,7 @@ import javax.inject.Inject
 
 @HiltAndroidApp
 class RoutineTurboApp : Application() {
+    private var TAG = "src RoutineTurboApp"
     @Inject lateinit var msalApp: MsalApp
 
     companion object {
@@ -28,7 +29,7 @@ class RoutineTurboApp : Application() {
     override fun onCreate() {
 
         super.onCreate()
-        Log.d("MyApplication", "     ***** STARTING APPLICATION ****** ")
+        Log.d(TAG, "     ***** STARTING APPLICATION ****** ")
 
 
         instance = this
