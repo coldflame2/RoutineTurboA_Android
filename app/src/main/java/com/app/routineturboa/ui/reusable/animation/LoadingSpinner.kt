@@ -23,11 +23,11 @@ import androidx.compose.ui.unit.dp
 
 @Composable
 fun LoadingSpinner(
-    height: Dp = 30.dp,
-    width: Dp = 30.dp,
-    strokeWidth: Dp = 3.dp,
+    height: Dp = 25.dp,
+    width: Dp = 25.dp,
+    strokeWidth: Dp = 1.dp,
     color: Color = MaterialTheme.colorScheme.onPrimary,
-    trackColor: Color = Color.LightGray,
+    trackColor: Color = MaterialTheme.colorScheme.secondary,
 ) {
     val infiniteTransition = rememberInfiniteTransition(label = "Loading Infinite Transition")
 

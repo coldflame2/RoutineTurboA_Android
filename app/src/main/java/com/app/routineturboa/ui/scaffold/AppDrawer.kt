@@ -62,6 +62,9 @@ import com.app.routineturboa.viewmodel.TasksViewModel
 import kotlinx.coroutines.launch
 import java.time.LocalDate
 
+private const val TAG = "src MainDrawer"
+
+
 @RequiresApi(Build.VERSION_CODES.S)
 @Composable
 fun AppDrawer(
@@ -75,7 +78,6 @@ fun AppDrawer(
     selectedDate: LocalDate,
     appStates: AppStates
 ) {
-    val TAG = "src MainDrawer"
     val context = LocalContext.current
     val appName = context.getString(R.string.app_name)
     val coroutineScope = rememberCoroutineScope()

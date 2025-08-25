@@ -21,7 +21,7 @@ data class AppStates(
     val taskInInteraction: TaskInInteraction = TaskInInteraction(),
     val taskOperationState: TaskOperationState = TaskOperationState.Idle,
     val msalAuthState: MsalAuthState = MsalAuthState(),
-    val onedriveSyncState: OnedriveSyncState = OnedriveSyncState.Idle,
+    val oneDriveSyncStatus: OneDriveSyncStatus = OneDriveSyncStatus.Idle,
 )
 
 sealed class UiScreen {
@@ -87,11 +87,11 @@ data class MsalAuthState(
     val profileImageUrl: String? = null,
 )
 
-sealed class OnedriveSyncState {
-    data object Idle : OnedriveSyncState()
-    data object Loading : OnedriveSyncState()
-    data object Success : OnedriveSyncState()
-    data class Error(val message: String) : OnedriveSyncState()
+sealed class OneDriveSyncStatus {
+    data object Idle : OneDriveSyncStatus()
+    data object Syncing : OneDriveSyncStatus()
+    data object Success : OneDriveSyncStatus()
+    data class Error(val message: String) : OneDriveSyncStatus()
 }
 
 

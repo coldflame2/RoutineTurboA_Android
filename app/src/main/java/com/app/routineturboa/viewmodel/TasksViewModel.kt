@@ -19,7 +19,7 @@ import com.app.routineturboa.core.models.AppStates
 import com.app.routineturboa.ui.models.TaskFormData
 import com.app.routineturboa.core.dbutils.TaskTypes
 import com.app.routineturboa.core.models.MsalAuthState
-import com.app.routineturboa.core.models.OnedriveSyncState
+import com.app.routineturboa.core.models.OneDriveSyncStatus
 import com.app.routineturboa.core.models.SignInStatus
 import com.app.routineturboa.core.utils.getBasicTasksList
 import com.app.routineturboa.core.utils.getSampleTasksList
@@ -94,7 +94,7 @@ class TasksViewModel @Inject constructor(
                 Log.e(TAG, "Error during MSAL initialization", e)
                 updateState(
                     msalAuthState = MsalAuthState(signInStatus = SignInStatus.Error),
-                    onedriveSyncState = OnedriveSyncState.Error("Initialization failed: ${e.message}")
+                    oneDriveSyncStatus = OneDriveSyncStatus.Error("Initialization failed: ${e.message}")
                 )
             }
         }
@@ -499,7 +499,8 @@ class TasksViewModel @Inject constructor(
                         inEditTask = null,
                         showingDetailsTask = null
                     )
-                }
+                },
+                oneDriveSyncStatus = OneDriveSyncStatus.Idle
             )
         }
     }
@@ -557,7 +558,7 @@ class TasksViewModel @Inject constructor(
                     msalAuthState = MsalAuthState(
                         signInStatus = SignInStatus.SigningIn
                     ),
-                    onedriveSyncState = OnedriveSyncState.Idle
+                    oneDriveSyncStatus = OneDriveSyncStatus.Idle
                 )
 
                 // Attempt to sign in
@@ -572,7 +573,7 @@ class TasksViewModel @Inject constructor(
                         profileImageUrl = msalApp.getProfileImageUrl(),
                         signInStatus = SignInStatus.SignedIn
                     ),
-                    onedriveSyncState = OnedriveSyncState.Idle
+                    oneDriveSyncStatus = OneDriveSyncStatus.Idle
                 )
 
                 Log.d(TAG, "Sign-in successful for ${result.account.username}")
@@ -584,7 +585,7 @@ class TasksViewModel @Inject constructor(
                     msalAuthState = MsalAuthState(
                         signInStatus = SignInStatus.Error
                     ),
-                    onedriveSyncState = OnedriveSyncState.Error("Sign-in failed: ${e.message}")
+                    oneDriveSyncStatus = OneDriveSyncStatus.Error("Sign-in failed: ${e.message}")
                 )
             }
         }
@@ -599,7 +600,7 @@ class TasksViewModel @Inject constructor(
         viewModelScope.launch {
             try {
                 updateState(
-                    onedriveSyncState = OnedriveSyncState.Loading
+                    oneDriveSyncStatus = OneDriveSyncStatus.Syncing
                 )
 
                 // Perform the sync
@@ -607,13 +608,13 @@ class TasksViewModel @Inject constructor(
                 repository.syncTasksFromOneDrive(authResult, context)
 
                 updateState(
-                    onedriveSyncState = OnedriveSyncState.Success
+                    oneDriveSyncStatus = OneDriveSyncStatus.Success
                 )
                 Log.d(TAG, "Task sync successful.")
             } catch (e: Exception) {
                 Log.e(TAG, "Task sync failed", e)
                 updateState(
-                    onedriveSyncState = OnedriveSyncState.Error("Sync failed: ${e.message}")
+                    oneDriveSyncStatus = OneDriveSyncStatus.Error("Sync failed: ${e.message}")
                 )
             }
         }
@@ -627,7 +628,7 @@ class TasksViewModel @Inject constructor(
                     msalAuthState = MsalAuthState(
                         signInStatus = SignInStatus.SigningIn // Indicating sign-out is in progress
                     ),
-                    onedriveSyncState = OnedriveSyncState.Loading
+                    oneDriveSyncStatus = OneDriveSyncStatus.Syncing
                 )
 
                 // Perform sign-out
@@ -637,14 +638,14 @@ class TasksViewModel @Inject constructor(
                         msalAuthState = MsalAuthState(
                             signInStatus = SignInStatus.Idle
                         ),
-                        onedriveSyncState = OnedriveSyncState.Idle
+                        oneDriveSyncStatus = OneDriveSyncStatus.Idle
                     )
                     Toast.makeText(activity, "Signed out successfully", Toast.LENGTH_SHORT).show()
                 }
             } catch (e: Exception) {
                 Log.e(TAG, "Sign-out failed", e)
                 updateState(
-                    onedriveSyncState = OnedriveSyncState.Error("Sign-out failed: ${e.message}"),
+                    oneDriveSyncStatus = OneDriveSyncStatus.Error("Sign-out failed: ${e.message}"),
                     msalAuthState = MsalAuthState(
                         signInStatus = SignInStatus.Error
                     )
@@ -752,7 +753,7 @@ class TasksViewModel @Inject constructor(
                     profileImageUrl = null,
                     signInStatus = SignInStatus.Error
                 ),
-                onedriveSyncState = OnedriveSyncState.Error(
+                oneDriveSyncStatus = OneDriveSyncStatus.Error(
                     "Error fetching account: ${e.message ?: e.javaClass.simpleName}"
                 )
             )
@@ -764,7 +765,7 @@ class TasksViewModel @Inject constructor(
         taskInInteractionUpdater: (TaskInInteraction) -> TaskInInteraction = { it },
         taskOperationState: TaskOperationState? = null,
         msalAuthState: MsalAuthState? = null,
-        onedriveSyncState: OnedriveSyncState? = null,
+        oneDriveSyncStatus: OneDriveSyncStatus? = null,
     ) {
         _appStates.update { currentState ->
             currentState.copy(
@@ -772,7 +773,7 @@ class TasksViewModel @Inject constructor(
                 taskInInteraction = taskInInteractionUpdater(currentState.taskInInteraction),
                 taskOperationState = taskOperationState ?: currentState.taskOperationState,
                 msalAuthState = msalAuthState ?: currentState.msalAuthState,
-                onedriveSyncState = onedriveSyncState ?: currentState.onedriveSyncState,
+                oneDriveSyncStatus = oneDriveSyncStatus ?: currentState.oneDriveSyncStatus,
             )
         }
     }
@@ -790,7 +791,7 @@ class TasksViewModel @Inject constructor(
                     profileImageUrl = null,
                     signInStatus = SignInStatus.Idle
                 ),
-                onedriveSyncState = OnedriveSyncState.Idle
+                oneDriveSyncStatus = OneDriveSyncStatus.Idle
             )
         }
 
@@ -802,7 +803,7 @@ class TasksViewModel @Inject constructor(
                     profileImageUrl = null, // intentionally empty for now
                     signInStatus = SignInStatus.SignedIn
                 ),
-                onedriveSyncState = OnedriveSyncState.Idle
+                oneDriveSyncStatus = OneDriveSyncStatus.Idle
             )
         }
 
@@ -817,7 +818,7 @@ class TasksViewModel @Inject constructor(
         // show "Signing in..." while MSAL warms up
         updateState(
             msalAuthState = MsalAuthState(signInStatus = SignInStatus.SigningIn),
-            onedriveSyncState = OnedriveSyncState.Idle
+            oneDriveSyncStatus = OneDriveSyncStatus.Idle
         )
     }
 

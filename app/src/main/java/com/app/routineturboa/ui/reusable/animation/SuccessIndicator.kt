@@ -5,7 +5,11 @@ import androidx.compose.animation.scaleIn
 import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
@@ -19,27 +23,33 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import com.app.routineturboa.ui.theme.LocalCustomColors
 import kotlinx.coroutines.delay
 
 @Composable
 fun SuccessIndicator(
     modifier: Modifier = Modifier,
+    showMessage: String = "",
+    showTick: Boolean = true,
     onReset: () -> Unit,
-    visibilityDuration: Long = 1000,
+    visibilityDuration: Long = 3000,
+    isProgressIndicator: Boolean = false
 ) {
     var isVisible by remember { mutableStateOf(false) }
     val customColors = LocalCustomColors.current
 
-    // Automatically show the indicator after a slight delay for a cute effect
+    // Automatically show the indicator after a slight delay
     LaunchedEffect(Unit) {
-        delay(1000) // Delay before showing for cuteness
+        delay(1) // Delay before showing
         isVisible = true
 
-        // Reset the visibility after some time (e.g., 2 seconds)
-        delay(visibilityDuration)
-        isVisible = false
-        onReset()
+        if (isProgressIndicator == false){
+            delay(visibilityDuration)
+            isVisible = false
+            onReset()
+        }
+
     }
 
     AnimatedVisibility(
@@ -47,19 +57,48 @@ fun SuccessIndicator(
         enter = scaleIn(initialScale = 0f),
         exit = scaleOut(targetScale = 0f)
     ) {
-        Box(
-            contentAlignment = Alignment.Center,
-            modifier = Modifier
-                .size(80.dp)
-                .background(customColors.successIndicatorColor, shape = CircleShape)
+        Row(
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            Text(
-                text = "✓",
-                style = MaterialTheme.typography.headlineMedium,
-                color = Color.White
-            )
+            if (showTick) {
+                Box(
+                    contentAlignment = Alignment.Center,
+                    modifier = Modifier
+                        .size(45.dp)
+                        .padding(4.dp)
+                        .background(
+                            color = customColors.successIndicatorColor.copy(alpha = 0.5f),
+                            shape = CircleShape
+                        )
+                ) {
+                    Text(
+                        text = "✓",
+                        style = MaterialTheme.typography.headlineSmall,
+                        color = Color.White
+                    )
+                }
+            }
+
+            // Message on the right, outside the circle
+            if (showMessage.isNotBlank()) {
+                Text(
+                    fontSize = 15.sp,
+                    text = showMessage,
+                    style = MaterialTheme.typography.headlineSmall,
+                    color = Color.White,
+                    modifier = Modifier.padding(start = 12.dp)
+                )
+
+                Spacer(modifier = Modifier.width(25.dp))
+
+                if (isProgressIndicator){
+                    LoadingSpinner()
+                }
+
+            }
         }
     }
+
 }
 
 

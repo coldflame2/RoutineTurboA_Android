@@ -20,7 +20,6 @@ import androidx.compose.ui.unit.dp
 @Composable
 fun SimpleToast(message: String) {
     val TAG = "src SimpleToast"
-    Log.d(TAG, "SimpleToast")
     var showMessage by remember { mutableStateOf(true) }
 
     if (showMessage) {

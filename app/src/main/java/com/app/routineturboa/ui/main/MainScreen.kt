@@ -3,6 +3,7 @@ package com.app.routineturboa.ui.main
 // Composable
 import android.os.Build
 import android.util.Log
+import android.widget.Toast
 import androidx.annotation.RequiresApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
@@ -33,12 +34,14 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.unit.dp
 import com.app.routineturboa.RoutineTurboApp
 import com.app.routineturboa.core.models.EventsHandler
+import com.app.routineturboa.core.models.OneDriveSyncStatus
 import com.app.routineturboa.core.models.TaskOperationState
 import com.app.routineturboa.core.models.UiScreen
 import com.app.routineturboa.ui.reusable.animation.FullEditingAnimation
 import com.app.routineturboa.ui.reusable.animation.NewTaskScreenAnimation
 import com.app.routineturboa.ui.reusable.animation.SuccessIndicator
 import com.app.routineturboa.ui.reusable.animation.TasksLazyColumnAnimation
+import com.app.routineturboa.ui.reusable.others.SimpleToast
 import com.app.routineturboa.ui.scaffold.AppBottomBar
 import com.app.routineturboa.ui.scaffold.AppDrawer
 import com.app.routineturboa.ui.scaffold.AppTopBar
@@ -272,7 +275,43 @@ fun MainScreen(
                     contentAlignment = Alignment.Center
                 ) {
                     SuccessIndicator(
-                        onReset = { onStateChangeEvents.onDismissOrReset }
+                        onReset = { onStateChangeEvents.onDismissOrReset },
+                        showMessage = "Task Added..."
+                    )
+                }
+            }
+
+
+            if (uiState.oneDriveSyncStatus == OneDriveSyncStatus.Syncing) {
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(end = 30.dp, bottom = 80.dp),
+                    contentAlignment = Alignment.BottomEnd
+                ) {
+                    SuccessIndicator(
+                        onReset = { onStateChangeEvents.onDismissOrReset },
+                        showTick = false,
+                        showMessage = "Syncing",
+                        isProgressIndicator = true,
+
+                    )
+                }
+            }
+
+
+            if (uiState.oneDriveSyncStatus == OneDriveSyncStatus.Success) {
+
+                Box(
+                    modifier = Modifier
+                        .fillMaxSize()
+                        .padding(start = 250.dp, bottom = 80.dp),
+                    contentAlignment = Alignment.BottomCenter
+                ) {
+                    SuccessIndicator(
+                        onReset = { onStateChangeEvents.onDismissOrReset },
+                        showMessage = "Tasks Synced..."
                     )
                 }
             }
