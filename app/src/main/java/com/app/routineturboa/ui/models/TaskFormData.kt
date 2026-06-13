@@ -11,7 +11,7 @@ import java.time.LocalTime
 
 data class TaskFormData(
     val id: Int = 0,
-    val syncId: String,
+    val syncId: String = "syncID",
     // Keep these nullable in the form so partial edits are possible.
     val position: Int? = null,
     val name: String? = null,

@@ -15,7 +15,7 @@ import java.time.LocalTime
 data class TaskEntity(
     @PrimaryKey(autoGenerate = true) val id: Int = 0,
 
-    val syncId: String,  // stable across devices
+    val syncId: String = "syncID",  // stable across devices
 
     /**
      * 'position' is CRUCIAL: Tasks are displayed by 'positions', not Ids.
