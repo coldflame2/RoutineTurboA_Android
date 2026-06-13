@@ -40,6 +40,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import java.lang.Math.random
 import java.time.LocalDate
 import javax.inject.Inject
 import kotlin.coroutines.cancellation.CancellationException
@@ -119,7 +120,7 @@ class TasksViewModel @Inject constructor(
         )
 
     // endregion
-    
+
 
     // region: -------- On UI interaction that affects data  --------- //
 
@@ -144,6 +145,7 @@ class TasksViewModel @Inject constructor(
                 Log.d(TAG, "Creating Initial form Data based on clickedTask.")
                 val initialFormData = TaskFormData(
                     name = "New",
+                    syncId = random().toBigDecimal().toString(),
                     startTime = clickedTask.endTime,
                     endTime = clickedTask.endTime.plusMinutes(1),
                     notes = "",
@@ -172,7 +174,6 @@ class TasksViewModel @Inject constructor(
                         )
                     }
                 )
-
             } else {
                 Log.e(TAG, "No taskBelow")
             }
@@ -223,12 +224,14 @@ class TasksViewModel @Inject constructor(
 
             val initialFormData = TaskFormData(
                 id = clickedTask.id,
+                syncId = "HI, random string",
                 name = clickedTask.name,
                 startTime = clickedTask.startTime,
                 endTime = clickedTask.endTime,
                 notes = clickedTask.notes,
                 type = clickedTask.type,
                 linkedMainIfHelper = clickedTask.linkedMainIfHelper,
+
                 position = clickedTask.position,
                 duration = clickedTask.duration,
                 reminder = clickedTask.reminder,
@@ -672,6 +675,7 @@ class TasksViewModel @Inject constructor(
 
         val task = TaskEntity(
             id = taskId,
+            syncId = requireNotNull(taskFormData.syncId) {"syncId is required"},
             position = requireNotNull(taskFormData.position) { "position is required" },
             name = requireNotNull(taskFormData.name) { "name is required" },
 

@@ -1,7 +1,6 @@
 package com.app.routineturboa.data.repository
 
 import android.content.Context
-import android.database.sqlite.SQLiteDatabase
 import android.util.Log
 import androidx.room.Room
 import com.app.routineturboa.core.dbutils.DbConstants
@@ -44,7 +43,6 @@ private const val LOG_RECURRING_REASONING = true      // logs inside recurring r
 class AppRepository @Inject constructor(
     private val appDao: AppDao
 ) {
-
     // region:----------------- TasksByDate StateFlow -----------------
 
     // Flow to observe all tasks
@@ -272,25 +270,32 @@ class AppRepository @Inject constructor(
     suspend fun addNewAndUpdateBelow(
         newTaskToInsert: TaskEntity,
         clickedTask: TaskEntity,
-        initialTaskBelow: TaskEntity,
+        taskBelow: TaskEntity,
     ): TaskOperationState {
         Log.d(TAG, "Starting the transaction for new Task operations in Repository...")
 
         return try {
             runAsTransaction {
                 Log.d(TAG, "Original clickedTask: ID=${clickedTask.id}, Name=${clickedTask.name}, Position=${clickedTask.position}")
-                Log.d(TAG, "newTaskToInsert: Name=${newTaskToInsert.name}, Position=${newTaskToInsert.position}. ID not yet generated.")
+                Log.d(TAG, "newTaskToInsertData: Name=${newTaskToInsert.name}, Position=${newTaskToInsert.position}. ID not yet generated.")
 
-                // Step 1: Increment Positions starting from TaskToShift-Before-Insertion
-                val initialTaskBelowPosition = initialTaskBelow.position
-                incrementTasksPositionBelow(initialTaskBelowPosition)
+                // Step 1: Before insertion, increment Positions starting from TaskToShift-Before-Insertion
+                val taskBelowBeforeNewInsertionPosition = taskBelow.position
+                incrementTasksPositionBelow(taskBelowBeforeNewInsertionPosition)
 
-                // step 3: Update TaskBelow-After-Insertion (whose position is now incremented)
+                // step 2: Update TaskBelow-After-Insertion (position is already incremented above)
                 // Now the initialTaskBelow is updated with new position. So get the updated Entity.
-                val updatedTaskBelow =  getTaskById(initialTaskBelow.id)
+                // Unsure if this is needed. Because initially it was thought that,
+                // ... updating position would alter the task. But it does not. ID remains same.
+                // So updatedTaskBelow is the same as initial Task Below, even though....
+                // .... during the process, initial taskBelow's position has updated.
+                // Let's keep the updated one for now.
+                val updatedTaskBelow =  getTaskById(taskBelow.id)
                 Log.d(TAG, "newTaskBelowAfterInsertion: ID: ${updatedTaskBelow?.id}. Name:${updatedTaskBelow?.name}. Position: ${updatedTaskBelow?.position}")
 
-                newTaskToInsert.endTime?.let {
+                // Now update it's startTime and duration.
+                // Unsure how these checks (let and if) matter before updating task Below
+                newTaskToInsert.endTime.let {
                     if (updatedTaskBelow != null) {
                         updateTaskBelowAfterInsertion(updatedTaskBelow, it)
                     }
@@ -323,7 +328,7 @@ class AppRepository @Inject constructor(
     private suspend fun updateTaskBelowAfterInsertion(
         taskToShift: TaskEntity, newTaskEndTime: LocalTime
     ): TaskEntity {
-        Log.d(TAG, "Updating the Shifted Task position, startTime, and duration.")
+        Log.d(TAG, "Updating the Shifted Task startTime, and duration.")
 
         // newTaskEndTime will be the new startTime of the taskToShift
         val newStartTimeTaskToShift = newTaskEndTime
@@ -502,19 +507,20 @@ class AppRepository @Inject constructor(
 
     // Repository
     suspend fun syncTasksFromOneDrive(authResult: IAuthenticationResult, context: Context) {
-        val manager = OneDriveManager.fromAuthResult(authResult)
-        val dbPath: File = manager.downloadFromOneDrive(context)
+        val oneDriveManager = OneDriveManager.fromAuthResult(authResult)
+        val dbPath: File = oneDriveManager.downloadFromOneDrive(context)
             ?: throw IllegalStateException("OneDrive DB not found or download failed")
         Log.d(TAG, "Downloaded OneDrive DB to $dbPath")
 
-
-        checkpointWal(dbPath) // <-- add this line
+        checkpointWal(dbPath)
         debugTableInfo(dbPath)
-        // **Force a fresh copy** from source into import_tmp.db
-        nukeOldImportDb(context, "import_tmp.db")
+
+        // **Force a fresh copy** from source into temporary import_tmp.db
+        val tempDbFile = "temp_onedrive_db.db"
+        nukeOldImportDb(context, tempDbFile)
         debugInspectSqlite(dbPath)
 
-        val extDb = Room.databaseBuilder(context, OneDriveData::class.java, "import_tmp.db")
+        val extDb = Room.databaseBuilder(context, OneDriveData::class.java, tempDbFile)
             .createFromFile(dbPath)
             .build()
         try {
@@ -528,10 +534,10 @@ class AppRepository @Inject constructor(
         }
     }
 
-    private fun nukeOldImportDb(context: Context, name: String = "import_tmp.db") {
-        val base = context.getDatabasePath(name)
-        val wal  = File(base.parentFile, "$name-wal")
-        val shm  = File(base.parentFile, "$name-shm")
+    private fun nukeOldImportDb(context: Context, tempDbFile: String) {
+        val base = context.getDatabasePath(tempDbFile)
+        val wal  = File(base.parentFile, "$tempDbFile-wal")
+        val shm  = File(base.parentFile, "$tempDbFile-shm")
         listOf(base, wal, shm).forEach { f ->
             if (f.exists()) {
                 Log.d(TAG, "Deleting stale import DB piece: ${f.absolutePath}")
@@ -539,7 +545,6 @@ class AppRepository @Inject constructor(
             }
         }
     }
-
 
     private fun debugTableInfo(dbFile: File) {
         val db = android.database.sqlite.SQLiteDatabase.openDatabase(
@@ -561,7 +566,6 @@ class AppRepository @Inject constructor(
         }
         db.close()
     }
-
 
     private fun debugInspectSqlite(dbPath: File) {
         try {
@@ -590,7 +594,6 @@ class AppRepository @Inject constructor(
         }
     }
 
-
     // Repository (right after you get dbPath from manager)
     private fun checkpointWal(dbPath: File) {
         try {
@@ -617,12 +620,6 @@ class AppRepository @Inject constructor(
     private suspend fun updateTask(task: TaskEntity) {
         Log.d(TAG, "Updating task: ${task.name} (id:${task.id})")
         appDao.updateTask(task)
-    }
-
-    // Insert task in TaskEntity
-    suspend fun insertTask(taskEntity: TaskEntity): Long {
-        Log.d(TAG, "Calling Dao's safeInsertTask now...")
-        return appDao.safeInsertTask(taskEntity)
     }
 
     // Delete a task.

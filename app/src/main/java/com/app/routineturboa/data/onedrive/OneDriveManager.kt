@@ -22,9 +22,6 @@ class OneDriveManager(private val authProvider: IAuthenticationProvider) {
         .authenticationProvider(authProvider)
         .buildClient()
 
-
-    // Add to OneDriveManager:
-
     private fun sameBaseWalName(localDb: File) = File(localDb.parentFile, localDb.name + "-wal")
     private fun sameBaseShmName(localDb: File) = File(localDb.parentFile, localDb.name + "-shm")
 
@@ -80,6 +77,7 @@ class OneDriveManager(private val authProvider: IAuthenticationProvider) {
 
         // 5) Local destination (single source of truth for the local filename)
         val destination = getLocalDbDestination(context)
+
         destination.parentFile?.mkdirs()
 
         Log.d(TAG, "Attempting to download ${routineTurboDbItem.name} (id=$driveItemId) to ${destination.absolutePath}")
@@ -91,15 +89,13 @@ class OneDriveManager(private val authProvider: IAuthenticationProvider) {
 
         return if (success) {
 
-            // after you computed `destination` and downloaded the main DB successfully:
-
-// Try to download the WAL/SHM siblings if they exist in the same OneDrive folder
-            val baseName = routineTurboDbItem.name // e.g., "RoutineTurbo_PyQt6.db"
+            // after downloading file, download the WAL/SHM siblings if they exist in the same OneDrive folder
+            val baseDbFileName = routineTurboDbItem.name // e.g., "RoutineTurbo_PyQt6.db"
             val walOnDrive = filesInsideRoutineFolder.firstOrNull { it.name == expectedWalNameOnDrive(
-                baseName.toString()
+                baseDbFileName.toString()
             ) }
             val shmOnDrive = filesInsideRoutineFolder.firstOrNull { it.name == expectedShmNameOnDrive(
-                baseName.toString()
+                baseDbFileName.toString()
             ) }
 
             walOnDrive?.id?.let { walId ->
@@ -117,6 +113,7 @@ class OneDriveManager(private val authProvider: IAuthenticationProvider) {
 
             Log.d(TAG, "File successfully downloaded to ${destination.absolutePath}")
             destination
+
         } else {
             Log.e(TAG, "Failed to download ${routineTurboDbItem.name}.")
             null
@@ -126,9 +123,8 @@ class OneDriveManager(private val authProvider: IAuthenticationProvider) {
     // --- Helpers / lower-level ops ---
 
     private fun getLocalDbDestination(context: Context): File {
-        // Change this if you want a different local name or move it to DbConstants
-        val LOCAL_DB_NAME = "RoutineTurbo_PyQt6.db"
-        return context.getDatabasePath(LOCAL_DB_NAME)
+        val localDbFileName = "RoutineTurbo_PyQt6.db"
+        return context.getDatabasePath(localDbFileName)
     }
 
     fun listFiles(driveItemId: String? = null): List<DriveItem> {

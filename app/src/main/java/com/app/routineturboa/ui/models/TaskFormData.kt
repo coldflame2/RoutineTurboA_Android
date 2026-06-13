@@ -11,7 +11,7 @@ import java.time.LocalTime
 
 data class TaskFormData(
     val id: Int = 0,
-
+    val syncId: String,
     // Keep these nullable in the form so partial edits are possible.
     val position: Int? = null,
     val name: String? = null,
@@ -40,6 +40,7 @@ data class TaskFormData(
 // Provides sensible defaults only where your entity has them (type/notes/duration).
 fun TaskFormData.toEntity(): TaskEntity = TaskEntity(
     id = id,
+    syncId = requireNotNull(syncId) { "syncId is required"},
     position = requireNotNull(position) { "position is required" },
     name = requireNotNull(name) { "name is required" },
 
